@@ -1,7 +1,7 @@
 {
   "app": "工时记账",
   "version": 1,
-  "exportedAt": "2026-12-05 21:09",
+  "exportedAt": "2026-12-05 21:31",
   "settings": {
     "mode": "temp",
     "formal": {
@@ -98,12 +98,12 @@
         "lv": 8,
         "lvType": "事假",
         "holiday": false,
+        "shift": "白班",
         "note": "",
         "n": 8,
         "ow": 0,
         "oe": 0,
-        "oh": 0,
-        "shift": "白班"
+        "oh": 0
       },
       "2026-12-06": {
         "st": "work",
