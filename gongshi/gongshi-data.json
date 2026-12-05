@@ -1,9 +1,9 @@
 {
   "app": "工时记账",
   "version": 1,
-  "exportedAt": "2026-12-05 19:13",
+  "exportedAt": "2026-12-05 19:55",
   "settings": {
-    "mode": "temp",
+    "mode": "formal",
     "formal": {
       "base": 2300,
       "company": "",
@@ -21,10 +21,11 @@
     "formal": {
       "2026-12-05": {
         "st": "work",
-        "h": 4,
+        "h": 12.5,
         "lv": 8,
         "lvType": "事假",
         "holiday": false,
+        "shift": "夜班",
         "note": "",
         "n": 8,
         "ow": 0,
@@ -33,15 +34,16 @@
       },
       "2026-12-04": {
         "st": "work",
-        "n": 8,
-        "ow": 0,
-        "oe": 0,
-        "oh": 0,
+        "h": 13,
         "lv": 8,
         "lvType": "事假",
         "holiday": false,
+        "shift": "白班",
         "note": "",
-        "h": 12
+        "n": 8,
+        "ow": 0,
+        "oe": 0,
+        "oh": 0
       },
       "2026-12-03": {
         "st": "work",
@@ -49,7 +51,8 @@
         "lv": 8,
         "lvType": "事假",
         "holiday": false,
-        "note": ""
+        "note": "",
+        "shift": "白班"
       },
       "2026-12-12": {
         "st": "work",
@@ -57,7 +60,8 @@
         "lv": 8,
         "lvType": "事假",
         "holiday": false,
-        "note": ""
+        "note": "",
+        "shift": "白班"
       },
       "2026-12-13": {
         "st": "work",
@@ -65,6 +69,25 @@
         "lv": 8,
         "lvType": "事假",
         "holiday": false,
+        "note": "",
+        "shift": "白班"
+      },
+      "2026-12-20": {
+        "st": "work",
+        "h": 8,
+        "lv": 8,
+        "lvType": "事假",
+        "holiday": false,
+        "note": "",
+        "shift": "白班"
+      },
+      "2026-10-01": {
+        "st": "work",
+        "h": 9,
+        "lv": 8,
+        "lvType": "事假",
+        "holiday": true,
+        "shift": "白班",
         "note": ""
       }
     },
@@ -79,7 +102,8 @@
         "n": 8,
         "ow": 0,
         "oe": 0,
-        "oh": 0
+        "oh": 0,
+        "shift": "白班"
       },
       "2026-12-06": {
         "st": "work",
@@ -87,7 +111,8 @@
         "lv": 8,
         "lvType": "事假",
         "holiday": false,
-        "note": ""
+        "note": "",
+        "shift": "白班"
       }
     }
   }
