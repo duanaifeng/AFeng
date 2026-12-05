@@ -1,9 +1,9 @@
 {
   "app": "工时记账",
   "version": 1,
-  "exportedAt": "2026-12-05 19:55",
+  "exportedAt": "2026-12-05 21:09",
   "settings": {
-    "mode": "formal",
+    "mode": "temp",
     "formal": {
       "base": 2300,
       "company": "",
