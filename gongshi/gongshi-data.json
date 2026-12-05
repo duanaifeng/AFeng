@@ -1,0 +1,94 @@
+{
+  "app": "工时记账",
+  "version": 1,
+  "exportedAt": "2026-12-05 19:13",
+  "settings": {
+    "mode": "temp",
+    "formal": {
+      "base": 2300,
+      "company": "",
+      "subsidies": [],
+      "rate": 0
+    },
+    "temp": {
+      "rate": 20,
+      "company": "",
+      "subsidies": [],
+      "base": 2300
+    }
+  },
+  "records": {
+    "formal": {
+      "2026-12-05": {
+        "st": "work",
+        "h": 4,
+        "lv": 8,
+        "lvType": "事假",
+        "holiday": false,
+        "note": "",
+        "n": 8,
+        "ow": 0,
+        "oe": 0,
+        "oh": 0
+      },
+      "2026-12-04": {
+        "st": "work",
+        "n": 8,
+        "ow": 0,
+        "oe": 0,
+        "oh": 0,
+        "lv": 8,
+        "lvType": "事假",
+        "holiday": false,
+        "note": "",
+        "h": 12
+      },
+      "2026-12-03": {
+        "st": "work",
+        "h": 7,
+        "lv": 8,
+        "lvType": "事假",
+        "holiday": false,
+        "note": ""
+      },
+      "2026-12-12": {
+        "st": "work",
+        "h": 8,
+        "lv": 8,
+        "lvType": "事假",
+        "holiday": false,
+        "note": ""
+      },
+      "2026-12-13": {
+        "st": "work",
+        "h": 8,
+        "lv": 8,
+        "lvType": "事假",
+        "holiday": false,
+        "note": ""
+      }
+    },
+    "temp": {
+      "2026-12-05": {
+        "st": "work",
+        "h": 7,
+        "lv": 8,
+        "lvType": "事假",
+        "holiday": false,
+        "note": "",
+        "n": 8,
+        "ow": 0,
+        "oe": 0,
+        "oh": 0
+      },
+      "2026-12-06": {
+        "st": "work",
+        "h": 8,
+        "lv": 8,
+        "lvType": "事假",
+        "holiday": false,
+        "note": ""
+      }
+    }
+  }
+}
