@@ -73,19 +73,18 @@
         ]
       },
       {
+        "id": "wangluo-guanjia",
         "name": "网络管家",
+        "url": "https://yun.139.com/shareweb/#/w/i/2zwSeN1Yzdaud",
         "desc": "局域网设备台账，数据只存本地",
         "detail": "自动生成局域网拓扑图，配三协议探活，设备在线状态一眼看清；网段、名称、IP、图标全可自定义。宽带账号、路由后台地址、WiFi 密码按节点存档，纯本地存储零上传，支持备份导出。",
-        "url": "https://yun.139.com/shareweb/#/w/i/2yA8HGvm3X8qc",
-        "id": "wangluo-guanjia",
         "tags": [
           "局域网",
           "设备",
           "管家"
         ]
       }
-    ],
-    "categoryEn": "ORIGINAL"
+    ]
   },
   {
     "category": "聆听音乐",
@@ -202,8 +201,7 @@
           }
         ]
       }
-    ],
-    "categoryEn": "MUSIC"
+    ]
   },
   {
     "category": "随心观影",
@@ -296,8 +294,7 @@
           }
         ]
       }
-    ],
-    "categoryEn": "VIDEO"
+    ]
   },
   {
     "category": "聚合资源",
@@ -415,8 +412,7 @@
           "安全"
         ]
       }
-    ],
-    "categoryEn": "SOFTWARE"
+    ]
   },
   {
     "category": "实用工具",
@@ -469,8 +465,7 @@
           "隐私"
         ]
       }
-    ],
-    "categoryEn": "TOOLS"
+    ]
   },
   {
     "category": "系统装机",
@@ -551,8 +546,7 @@
           "U盘"
         ]
       }
-    ],
-    "categoryEn": "SYSTEM"
+    ]
   },
   {
     "category": "DNS 服务",
@@ -647,8 +641,7 @@
           "自建"
         ]
       }
-    ],
-    "categoryEn": "DNS"
+    ]
   },
   {
     "category": "网络加速",
@@ -699,8 +692,7 @@
           "代理"
         ]
       }
-    ],
-    "categoryEn": "PROXY"
+    ]
   },
   {
     "category": "网络检测",
@@ -776,8 +768,7 @@
           "测速"
         ]
       }
-    ],
-    "categoryEn": "NET-TEST"
+    ]
   },
   {
     "category": "脚本与扩展",
@@ -872,7 +863,6 @@
           "拦截"
         ]
       }
-    ],
-    "categoryEn": "EXTENSIONS"
+    ]
   }
 ]
