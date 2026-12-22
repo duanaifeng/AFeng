@@ -466,11 +466,11 @@
         ]
       },
       {
-        "id": "item-mxejd9l7un7c",
         "name": "极光工具箱",
-        "url": "https://tools.auroraether.com/",
         "desc": "免费在线工具合集，打开就能用",
         "detail": "极光工具箱整合音视频与图片处理、开发编码、文档转换、文本优化、计算器及生活查询等百余款免费在线工具，浏览器打开即用，无需注册下载。极光工具箱整合音视频与图片处理、开发编码、文档转换、文本优化、计算器及生活查询等百余款免费在线工具，浏览器打开即用，无需注册下载。",
+        "url": "https://tools.auroraether.com/",
+        "id": "item-mxejd9l7un7c",
         "tags": [
           "工具集"
         ]
@@ -644,7 +644,7 @@
         "name": "XLXBK DNS",
         "desc": "付费专属节点，参数不公开",
         "detail": "面向 VIP 付费用户的 DNS 服务，官网不公开解析地址与端口，节点信息需登录后台查看。付费前建议先小额试水，确认可退。",
-        "url": "https://svip.xlxbk.cn/login",
+        "url": "https://www.xlxbk.cn",
         "id": "xlxbk-dns",
         "tags": [
           "DNS",
