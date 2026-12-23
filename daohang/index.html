@@ -673,22 +673,27 @@ html.dark .item::before{opacity:.55}
 }
 .item-hit:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:var(--r-2)}
 
+/* 卡片图标：统一容器（弱化边框+浅底色），内部图标等比内缩居中，消除"有的有框有的没框" */
 .item-icon{
-  position:relative;z-index:1;flex:0 0 auto;align-self:flex-start;
-  width:40px;height:40px;display:grid;place-items:center;
-  border-radius:var(--r-1);border:1px solid var(--c-border,var(--line));
-  background:var(--c-bg,var(--surface-chip));color:var(--c-accent,var(--txt));
-  font-size:17px;line-height:1;box-shadow:inset 0 1px 0 rgba(255,255,255,.5);
-  transition:transform .4s var(--jelly)
+  position:relative;z-index:1;flex:0 0 auto;align-self:center;margin-top:0;
+  width:38px;height:38px;display:grid;place-items:center;
+  border-radius:11px;border:1px solid var(--line-2,rgba(15,23,42,.06));
+  background:var(--surface-2,rgba(255,255,255,.72));color:var(--txt-3,var(--txt-2));
+  font-size:18px;line-height:1;overflow:hidden;
+  box-shadow:none;
+  transition:transform .4s var(--jelly),background .25s var(--ease),border-color .25s var(--ease)
 }
-html.dark .item-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
-@media (hover:hover) and (pointer:fine){.item:hover .item-icon{transform:scale(1.06)}}
-/* 卡片左侧图标：站点 favicon（取不到则回落分类 emoji） */
-.item-icon{
-  overflow:hidden;
+html.dark .item-icon{border-color:var(--line-2,rgba(255,255,255,.10));background:var(--surface-2,rgba(255,255,255,.05))}
+@media (hover:hover) and (pointer:fine){.item:hover .item-icon{transform:scale(1.05);background:var(--surface-3,var(--surface-chip))}}
+/* 图标本身留内边距，不铺满容器：压住各家 favicon 的尺寸/形状差异 */
+.item-icon img{
+  width:22px;height:22px;object-fit:contain;display:block;
+  border-radius:5px;
+  filter:saturate(.92);
 }
-.item-icon img{width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit}
-.item-icon.is-fallback{font-size:17px}
+.item-icon.is-fallback{font-size:17px;background:var(--surface-chip);border-color:var(--line-2,rgba(15,23,42,.05));opacity:.9}
+html.dark .item-icon.is-fallback{background:rgba(255,255,255,.05)}
+/* 图标加载失败/无网址时：统一淡色占位，避免与彩色 favicon 混排显得杂乱 */
 /* 右侧外链箭头：浏览态可见（参考导航站卡片样式） */
 .item-go{
   position:relative;z-index:1;flex:0 0 auto;align-self:center;
@@ -1326,7 +1331,8 @@ body.editing .back-top{display:none}
   .section-rule{display:none}
   .item{padding:9px 10px;gap:10px}
   .item-hit{gap:10px}
-  .item-icon{width:38px;height:38px;font-size:16px}
+  .item-icon{width:36px;height:36px;font-size:17px;border-radius:10px}
+  .item-icon img{width:21px;height:21px}
   .item-title{font-size:14.5px}
   .item-desc{font-size:12px;line-height:1.45}
   .item-share{width:36px;height:36px}
@@ -2947,9 +2953,14 @@ html.perf-lite *{transition-duration:90ms!important}
         var im = Dom.el('img', '');
         im.src = 'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(host) + '.ico';
         im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+        im.addEventListener('load', function () {
+          // 方形带底色的 favicon 会在容器内形成"框中框"，统一轻压饱和度与对比
+          im.style.filter = 'saturate(.9) contrast(.96)';
+        });
         im.addEventListener('error', function () {
           box.textContent = (group && group.icon) ? group.icon : (Schema.DEFAULT_ICON || '\uD83D\uDCC1');
           box.classList.add('is-fallback');
+          box.title = '图标加载失败，已显示分类图标';
         });
         box.appendChild(im);
       } else {
