@@ -3134,10 +3134,23 @@ html.perf-lite *{transition-duration:90ms!important}
       box.classList.add('is-fallback');
       box.title = (group && group.name) ? (group.name + '（本站未提供图标）') : '本站未提供图标';
       /* B方案：分类图标走内嵌 SVG，不依赖系统 emoji 字体 */
-      var holder = document.createElement('span');
-      holder.innerHTML = iconHTML((group && group.icon) ? group.icon : (Schema.DEFAULT_ICON || '\uD83D\uDCC1'), 21);
-      Dom.clear(box);
-      while (holder.firstChild) box.appendChild(holder.firstChild);
+      paintIconHTML(box, (group && group.icon) ? group.icon : (Schema.DEFAULT_ICON || '\uD83D\uDCC1'), 21);
+      box.classList.add('is-fallback');
+    }
+
+    /* 统一往图标容器里画内嵌 SVG；万一该 emoji 未收录，逐级兜底到分类/默认图标，绝不留下空白 */
+    function paintIconHTML(box, raw, size) {
+      var r = resolveIcon(raw, { size: size || 21 });
+      if (r.kind !== 'svg') {
+        var fb = resolveIcon(Schema.DEFAULT_ICON, { size: size || 21 });
+        if (fb.kind === 'svg') r = fb;
+      }
+      if (r.kind === 'svg') {
+        box.innerHTML = '<span class="ic-svg" style="width:' + (r.size || size || 21) + 'px;height:' + (r.size || size || 21) + 'px">' + r.svg + '</span>';
+      } else {
+        box.innerHTML = iconHTML(raw, size || 21);
+      }
+      box.classList.add('is-fallback');
     }
 
     function itemIconEl(item, group) {
@@ -3158,8 +3171,7 @@ html.perf-lite *{transition-duration:90ms!important}
         });
         box.appendChild(im);
       } else {
-        box.innerHTML = iconHTML((group && group.icon) ? group.icon : (Schema.DEFAULT_ICON || '\uD83D\uDCC1'), 21);
-        box.classList.add('is-fallback');
+        paintIconHTML(box, (group && group.icon) ? group.icon : (Schema.DEFAULT_ICON || '\uD83D\uDCC1'), 21);
       }
       return box;
     }
