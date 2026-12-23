@@ -422,7 +422,7 @@ html.perf-lite .brand-avatar-wrap::before{animation:none}
 body.editing .settings-btn{color:var(--accent);border-color:var(--accent-ring);background:var(--accent-soft)}
 body.editing .settings-btn .edit-label{display:inline}
 
-/* 管理员头像：单圆透明磨砂 + 右下角状态灯（登录变绿呼吸） */
+/* 管理员头像：单圆透明磨砂（登录后整圆变绿） */
 .settings-btn.avatar-btn{
   width:38px;height:38px;min-width:38px;padding:0;gap:0;
   border-radius:50%;overflow:visible;
@@ -435,36 +435,6 @@ body.editing .settings-btn .edit-label{display:inline}
 .settings-btn.avatar-btn .ava-body{fill:currentColor;opacity:.82;transition:opacity .3s var(--ease),fill .3s var(--ease)}
 html:not(.dark) .settings-btn.avatar-btn{color:#64748b}
 html.dark .settings-btn.avatar-btn{color:#cbd5e1}
-.settings-btn.avatar-btn .ava-led{
-  position:absolute;right:1px;bottom:1px;width:10px;height:10px;border-radius:50%;
-  background:#98a2b3;border:2px solid var(--bg,#fff);box-sizing:content-box;
-  transition:background .35s var(--ease),box-shadow .35s var(--ease);pointer-events:none
-}
-body.admin-mode .settings-btn.avatar-btn,
-body.editing .settings-btn.avatar-btn{color:var(--ok,#30a46c)}
-html.dark body.admin-mode .settings-btn.avatar-btn,
-html.dark body.editing .settings-btn.avatar-btn{color:var(--ok,#4ade80)}
-body.admin-mode .settings-btn.avatar-btn .ava-disc,
-body.editing .settings-btn.avatar-btn .ava-disc{opacity:.2}
-body.admin-mode .settings-btn.avatar-btn .ava-led,
-body.editing .settings-btn.avatar-btn .ava-led{
-  background:var(--ok,#30a46c);
-  box-shadow:0 0 0 3px rgba(48,163,108,.16),0 0 7px 1px rgba(48,163,108,.6);
-  animation:avaPulse 2.4s ease-in-out infinite
-}
-html.dark body.admin-mode .settings-btn.avatar-btn .ava-led,
-html.dark body.editing .settings-btn.avatar-btn .ava-led{
-  background:var(--ok,#4ade80);
-  box-shadow:0 0 0 3px rgba(74,222,128,.14),0 0 8px 1px rgba(74,222,128,.55)
-}
-@keyframes avaPulse{
-  0%,100%{box-shadow:0 0 0 3px rgba(48,163,108,.16),0 0 6px 1px rgba(48,163,108,.45)}
-  50%{box-shadow:0 0 0 4px rgba(48,163,108,.06),0 0 11px 3px rgba(48,163,108,.75)}
-}
-@media (prefers-reduced-motion:reduce){
-  body.admin-mode .settings-btn.avatar-btn .ava-led,
-  body.editing .settings-btn.avatar-btn .ava-led{animation:none}
-}
 .settings-btn.avatar-btn .edit-label{
   display:none;position:absolute;left:50%;top:calc(100% + 7px);transform:translateX(-50%);
   font-size:10.5px;font-weight:800;letter-spacing:.06em;white-space:nowrap;color:var(--txt-3)
@@ -713,10 +683,25 @@ html.dark .item::before{opacity:.55}
 }
 html.dark .item-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 @media (hover:hover) and (pointer:fine){.item:hover .item-icon{transform:scale(1.06)}}
-/* 卡片左侧图标已移除（历史：item-icon-dots） */
+/* 卡片左侧图标：站点 favicon（取不到则回落分类 emoji） */
+.item-icon{
+  overflow:hidden;
+}
+.item-icon img{width:100%;height:100%;object-fit:contain;display:block;border-radius:inherit}
+.item-icon.is-fallback{font-size:17px}
+/* 右侧外链箭头：浏览态可见（参考导航站卡片样式） */
+.item-go{
+  position:relative;z-index:1;flex:0 0 auto;align-self:center;
+  width:22px;height:22px;margin-left:auto;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--accent);opacity:.75;
+  transition:transform .3s var(--jelly),opacity .18s var(--ease)
+}
+.item-go-ico{width:15px;height:15px;display:block;stroke:currentColor;fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+@media (hover:hover) and (pointer:fine){.item:hover .item-go{transform:translate(2px,-2px);opacity:1}}
 
 .item-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:0;flex:1;min-width:0}
-.item-title{min-width:0;width:100%;display:flex;align-items:center;gap:6px;flex-wrap:nowrap;
+.item-title{min-width:0;width:100%;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:nowrap;text-align:center;
   font-size:15px;font-weight:700;letter-spacing:.001em;
   color:var(--txt);line-height:1.35
 }
@@ -1429,7 +1414,6 @@ html.perf-lite *{transition-duration:90ms!important}
               <circle class="ava-head" cx="12" cy="9.7" r="3.15"/>
               <path class="ava-body" d="M6.2 20.4c1.3-3 3.6-4.6 5.8-4.6s4.5 1.6 5.8 4.6A9.6 9.6 0 0 1 12 21.9a9.6 9.6 0 0 1-5.8-1.5Z"/>
             </svg>
-            <i class="ava-led" aria-hidden="true"></i>
             <span class="edit-label">管理员</span>
           </button>
         </div>
@@ -2954,6 +2938,43 @@ html.perf-lite *{transition-duration:90ms!important}
       return span;
     }
 
+
+    /* 站点图标：优先该站点 favicon，取不到回落分类 emoji */
+    function itemIconEl(item, group) {
+      var host = itemIconHost(item);
+      var box = Dom.el('span', 'item-icon');
+      if (host) {
+        var im = Dom.el('img', '');
+        im.src = 'https://icons.duckduckgo.com/ip3/' + encodeURIComponent(host) + '.ico';
+        im.alt = ''; im.loading = 'lazy'; im.decoding = 'async';
+        im.addEventListener('error', function () {
+          box.textContent = (group && group.icon) ? group.icon : (Schema.DEFAULT_ICON || '\uD83D\uDCC1');
+          box.classList.add('is-fallback');
+        });
+        box.appendChild(im);
+      } else {
+        box.textContent = (group && group.icon) ? group.icon : (Schema.DEFAULT_ICON || '\uD83D\uDCC1');
+        box.classList.add('is-fallback');
+      }
+      return box;
+    }
+
+    function itemIconHost(item) {
+      try {
+        var u = (item && (item.url || (item.links && item.links[0] && item.links[0].url))) || '';
+        u = String(u).replace(/^[a-zA-Z][a-zA-Z0-9+.-]*:\/\//, '');
+        var h = u.split('/')[0] || '';
+        h = h.replace(/^www\./, '').toLowerCase();
+        return /^[a-z0-9.-]+\.[a-z]{2,}$/i.test(h) ? h : '';
+      } catch (e) { return ''; }
+    }
+
+    function itemGoEl() {
+      var g = Dom.el('span', 'item-go');
+      g.innerHTML = '<svg class="item-go-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8.5,7 17,7 17,15.5"/></svg>';
+      return g;
+    }
+
     function buildItem(item, group, gi, ii, pos, total) {
       var tint = Utils.hexToRgba(group.color, .15);
       var border = Utils.hexToRgba(group.color, .30);
@@ -2969,6 +2990,9 @@ html.perf-lite *{transition-duration:90ms!important}
       hit.type = 'button';
       hit.setAttribute('aria-label', item.name + (item.desc ? '，' + item.desc : ''));
 
+      var hitIcon = itemIconEl(item, group);
+      if (hitIcon) hit.appendChild(hitIcon);
+
       var body = Dom.el('span', 'item-body');
       var title = Dom.el('span', 'item-title');
       title.appendChild(Dom.el('span', 'item-title-txt', item.name));
@@ -2978,8 +3002,8 @@ html.perf-lite *{transition-duration:90ms!important}
       }
       body.appendChild(title);
 
-      /* 卡片图标统一为“分享”标志形状（方框 + 向上箭头） */
       hit.appendChild(body);
+      hit.appendChild(itemGoEl());
 
       var shareBtn = null;
       if (isEditMode()) {
@@ -3056,7 +3080,12 @@ html.perf-lite *{transition-duration:90ms!important}
           var li = Dom.el('li', 'item placeholder');
           li.style.cssText = '--c-bg:' + tint + ';--c-border:' + border + ';--c-accent:' + group.color + ';';
           var body = Dom.el('span', 'item-body');
-          body.appendChild(Dom.el('span', 'item-title', item.name));
+          var _ic = itemIconEl(item, group);
+          var _t = Dom.el('span', 'item-title');
+          _t.appendChild(Dom.el('span', 'item-title-txt', item.name));
+          body.appendChild(_ic);
+          body.appendChild(_t);
+          body.appendChild(itemGoEl());
           li.appendChild(body);
           list.appendChild(li);
         } else {
