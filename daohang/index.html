@@ -721,6 +721,12 @@ html.dark .item-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   color:var(--txt);line-height:1.35
 }
 .item-title-txt{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* 浏览态：无标签无分享图标，标题占满整行，避免“工时…”式截断 */
+body:not(.admin-mode) .item-title-txt{flex:1 1 auto}
+body:not(.admin-mode) .item-tag,
+body:not(.admin-mode) .item-share{display:none!important}
+/* 编辑（管理员）态：标签与分享图标出现 */
+body.admin-mode .item-share{display:inline-flex}
 .item-tag{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70px}
 .item-name-only{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 /* .item-desc 已停用：卡片不再显示描述，长介绍移至详情弹窗 */
@@ -756,7 +762,8 @@ html.dark .item-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .item-action-btn.del:hover{background:var(--danger-soft);color:var(--danger);border-color:rgba(220,38,38,.3)}
 .item-action-btn:disabled{opacity:.32;cursor:default;pointer-events:none;transform:none}
 .item-action-btn.add{color:var(--accent);border-color:var(--accent-ring);background:var(--accent-soft)}
-body.editing .item-share{display:none}
+/* 旧规则曾是“编辑态隐藏分享”，与需求相反，改由上方 admin-mode 规则统一控制 */
+body.editing:not(.admin-mode) .item-share{display:none!important}
 
 /* 网址协议：独立成行，与“网址”标签同排右对齐，不再挤在输入框内 */
 .url-label-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%}
@@ -2965,17 +2972,23 @@ html.perf-lite *{transition-duration:90ms!important}
       var body = Dom.el('span', 'item-body');
       var title = Dom.el('span', 'item-title');
       title.appendChild(Dom.el('span', 'item-title-txt', item.name));
-      if (item.tags && item.tags.length) title.appendChild(Dom.el('span', 'item-tag', item.tags[0]));
+      /* 标签与分享图标仅在编辑（管理员）模式显示，浏览态不占宽度，标题可完整展示 */
+      if (isEditMode()) {
+        if (item.tags && item.tags.length) title.appendChild(Dom.el('span', 'item-tag', item.tags[0]));
+      }
       body.appendChild(title);
 
       /* 卡片图标统一为“分享”标志形状（方框 + 向上箭头） */
       hit.appendChild(body);
 
-      var shareBtn = Dom.el('button', 'item-share');
-      shareBtn.type = 'button';
-      shareBtn.title = '分享';
-      shareBtn.setAttribute('aria-label', '分享 ' + (item.name || ''));
-      shareBtn.innerHTML = '<svg class="item-share-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><line x1="8.3" y1="10.8" x2="15.7" y2="6.9"/><line x1="8.3" y1="13.2" x2="15.7" y2="17.1"/></svg>';
+      var shareBtn = null;
+      if (isEditMode()) {
+        shareBtn = Dom.el('button', 'item-share');
+        shareBtn.type = 'button';
+        shareBtn.title = '分享';
+        shareBtn.setAttribute('aria-label', '分享 ' + (item.name || ''));
+        shareBtn.innerHTML = '<svg class="item-share-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><line x1="8.3" y1="10.8" x2="15.7" y2="6.9"/><line x1="8.3" y1="13.2" x2="15.7" y2="17.1"/></svg>';
+      }
 
       var actions = Dom.el('div', 'item-actions');
       actions.appendChild(actionBtn({ act: 'up-item', gi: gi, ii: ii, label: '↑', title: '上移', disabled: pos <= 0 }));
@@ -2983,8 +2996,18 @@ html.perf-lite *{transition-duration:90ms!important}
       actions.appendChild(actionBtn({ act: 'edit-item', gi: gi, ii: ii, label: '✎', title: '编辑' }));
       actions.appendChild(actionBtn({ act: 'del-item', gi: gi, ii: ii, label: '✕', title: '删除', danger: true }));
 
-      li.append(hit, shareBtn, actions);
+      if (shareBtn) li.append(hit, shareBtn, actions);
+      else li.append(hit, actions);
       return li;
+    }
+
+    /* 浏览态不渲染标签和分享图标，仅编辑（管理员）态出现。
+       以 body 上的 editing/admin-mode 为准；模式切换会调用 render() 重绘 */
+    function isEditMode() {
+      try {
+        var b = document.body;
+        return !!b && (b.classList.contains('editing') || b.classList.contains('admin-mode'));
+      } catch (e) { return false; }
     }
 
     function buildSection(group, gi, total) {
