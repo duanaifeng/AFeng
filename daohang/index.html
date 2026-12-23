@@ -712,7 +712,7 @@ html.dark .item-icon{border-color:var(--line-2,rgba(255,255,255,.10));background
 html.dark .item-icon.is-fallback{background:rgba(255,255,255,.05)}
 /* 图标加载失败/无网址时：统一淡色占位，避免与彩色 favicon 混排显得杂乱 */
 /* 右侧外链箭头：浏览态可见（参考导航站卡片样式） */
-.item-go{
+.item-go{display:none!important;
   position:relative;z-index:1;flex:0 0 auto;align-self:center;
   width:22px;height:22px;margin-left:auto;
   display:inline-flex;align-items:center;justify-content:center;
@@ -731,7 +731,7 @@ html.dark .item-icon.is-fallback{background:rgba(255,255,255,.05)}
 /* 浏览态：无标签无分享图标，标题占满整行，避免“工时…”式截断 */
 body:not(.admin-mode) .item-title-txt{flex:1 1 auto}
 body:not(.admin-mode) .item-tag,
-body:not(.admin-mode) .item-share{display:none!important}
+body:not(.admin-mode) .item-share{display:none!important;display:none!important}
 /* 编辑（管理员）态：标签与分享图标出现 */
 body.admin-mode .item-share{display:inline-flex}
 .item-tag{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:70px}
@@ -3253,9 +3253,8 @@ html.perf-lite *{transition-duration:90ms!important}
     }
 
     function itemGoEl() {
-      var g = Dom.el('span', 'item-go');
-      g.innerHTML = '<svg class="item-go-ico" viewBox="0 0 24 24" aria-hidden="true"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="8.5,7 17,7 17,15.5"/></svg>';
-      return g;
+      return document.createTextNode(''); /* 右上斜箭头已移除 */
+
     }
 
     function buildItem(item, group, gi, ii, pos, total) {
@@ -3288,14 +3287,7 @@ html.perf-lite *{transition-duration:90ms!important}
       hit.appendChild(body);
       hit.appendChild(itemGoEl());
 
-      var shareBtn = null;
-      if (isEditMode()) {
-        shareBtn = Dom.el('button', 'item-share');
-        shareBtn.type = 'button';
-        shareBtn.title = '分享';
-        shareBtn.setAttribute('aria-label', '分享 ' + (item.name || ''));
-        shareBtn.innerHTML = '<svg class="item-share-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><line x1="8.3" y1="10.8" x2="15.7" y2="6.9"/><line x1="8.3" y1="13.2" x2="15.7" y2="17.1"/></svg>';
-      }
+      var shareBtn = null; /* 分享按钮已移除 */
 
       var actions = Dom.el('div', 'item-actions');
       actions.appendChild(actionBtn({ act: 'up-item', gi: gi, ii: ii, label: '↑', title: '上移', disabled: pos <= 0 }));
@@ -5504,3 +5496,6 @@ body.editing .section-head-editable:focus-visible{outline:2px solid var(--accent
 .icon-input-preview.has-icon{border-color:var(--accent-ring)}
 .icon-option .ic-svg{display:block}
 </style>
+
+/* 移除右上斜箭头与分享按钮，标题独占整行 */
+.item-go,.item-go-ico,.item-share,.item-share-ico{display:none!important}
