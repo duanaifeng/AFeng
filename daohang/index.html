@@ -535,8 +535,8 @@ html.dark .section-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 body.editing .section-actions{display:flex}
 
 /* 09 卡片与条目 */
-.item-list{list-style:none;display:grid;gap:10px;grid-template-columns:1fr}
-@media (min-width:720px){.item-list{grid-template-columns:1fr 1fr;gap:12px}}
+.item-list{list-style:none;display:grid;gap:10px;grid-template-columns:1fr 1fr}
+@media (max-width:420px){.item-list{gap:8px}}
 
 .item{
   position:relative;display:flex;align-items:center;gap:13px;
@@ -586,6 +586,7 @@ html.dark .item::before{opacity:.55}
 }
 html.dark .item-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 @media (hover:hover) and (pointer:fine){.item:hover .item-icon{transform:scale(1.06)}}
+/* 卡片左侧图标已移除（历史：item-icon-dots） */
 
 .item-body{position:relative;z-index:1;display:flex;flex-direction:column;gap:3px;flex:1;min-width:0}
 .item-title{
@@ -616,7 +617,7 @@ html.dark .item-icon{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   transition:background .18s var(--ease),color .18s var(--ease),border-color .18s var(--ease),transform .34s var(--jelly)
 }
 .item-share{position:relative;z-index:2;align-self:center;margin-left:auto;opacity:.62}
-.item-share-ico{width:14px;height:14px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.item-share-ico{width:16px;height:16px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 @media (hover:hover) and (pointer:fine){
   .item-share:hover,.item-action-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-ring);transform:translateY(-1px);opacity:1}
 }
@@ -672,8 +673,8 @@ body.editing .add-zone{display:flex}
 .skel-head{display:flex;align-items:center;gap:10px;margin-bottom:13px}
 .skel-sq{width:34px;height:34px;border-radius:var(--r-1);background:var(--surface-track)}
 .skel-line{height:12px;border-radius:6px;background:var(--surface-track)}
-.skel-rows{display:grid;gap:10px;grid-template-columns:1fr}
-@media (min-width:720px){.skel-rows{grid-template-columns:1fr 1fr;gap:12px}}
+.skel-rows{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+@media (max-width:420px){.skel-rows{gap:8px}}
 .skel-item{
   height:70px;border-radius:var(--r-3);
   border:1px solid var(--line);
@@ -2660,13 +2661,14 @@ html.perf-lite *{transition-duration:90ms!important}
       body.appendChild(title);
       body.appendChild(Dom.el('span', 'item-desc', item.desc || ''));
 
-      hit.append(iconEl('item-icon', group.icon), body);
+      /* 卡片图标统一为“分享”标志形状（方框 + 向上箭头） */
+      hit.appendChild(body);
 
       var shareBtn = Dom.el('button', 'item-share');
       shareBtn.type = 'button';
       shareBtn.title = '分享';
       shareBtn.setAttribute('aria-label', '分享 ' + (item.name || ''));
-      shareBtn.innerHTML = '<svg class="item-share-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="8 6 12 2 16 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>';
+      shareBtn.innerHTML = '<svg class="item-share-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><line x1="8.3" y1="10.8" x2="15.7" y2="6.9"/><line x1="8.3" y1="13.2" x2="15.7" y2="17.1"/></svg>';
 
       var actions = Dom.el('div', 'item-actions');
       actions.appendChild(actionBtn({ act: 'up-item', gi: gi, ii: ii, label: '↑', title: '上移', disabled: pos <= 0 }));
@@ -2722,7 +2724,7 @@ html.perf-lite *{transition-duration:90ms!important}
           var body = Dom.el('span', 'item-body');
           body.appendChild(Dom.el('span', 'item-title', item.name));
           body.appendChild(Dom.el('span', 'item-desc', item.desc || ''));
-          li.append(iconEl('item-icon', '✦'), body);
+          li.appendChild(body);
           list.appendChild(li);
         } else {
           list.appendChild(buildItem(item, group, gi, entry.index, pos, ordered.length));
