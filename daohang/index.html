@@ -83,6 +83,35 @@
 </script>
 
 <style>
+
+/* ==== 层级 / 页码 / 复制 编辑增强 ==== */
+body:not(.editing) .item-share{display:none!important}
+body:not(.editing) .item-tag{display:none!important}
+.cat-crumbs{display:none;flex-wrap:wrap;align-items:center;gap:6px;margin:0 0 12px;font-size:12.5px;color:var(--txt-3)}
+.cat-crumbs.on{display:flex}
+.cat-crumb{padding:4px 10px;border-radius:var(--r-pill);border:1px solid var(--hairline);background:var(--surface-chip);color:var(--txt-2);font-weight:700;cursor:pointer;max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cat-crumb.cur{color:#fff;background:var(--accent);border-color:transparent}
+.cat-crumb-sep{opacity:.5;font-size:11px}
+.item-caret{flex:0 0 auto;width:22px;height:22px;display:grid;place-items:center;border-radius:var(--r-1);border:1px solid var(--hairline);background:var(--surface-chip);color:var(--txt-3);font-size:10px;line-height:1;cursor:pointer;transition:transform .25s var(--ease),color .18s,border-color .18s}
+.item-caret:hover{color:var(--accent);border-color:var(--accent-ring)}
+.item-caret.open{transform:rotate(90deg)}
+.item.has-children .item-title-txt{font-weight:800}
+.children-list{list-style:none;margin:0 0 0 0;padding:0 0 0 14px;border-left:1px dashed var(--line-2)}
+.children-list .item{min-height:44px}
+.item-page{display:inline-flex;align-items:center;gap:5px;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:var(--r-pill);background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent-ring);line-height:1.6}
+.group-page{margin-left:6px;font-size:10.5px;font-weight:800;padding:1px 7px;border-radius:var(--r-pill);background:var(--surface-chip);color:var(--txt-3);border:1px solid var(--hairline)}
+body:not(.editing) .item-page,body:not(.editing) .group-page{display:none}
+.page-select{padding:7px 10px;border-radius:var(--r-1);border:1px solid var(--line);background:var(--surface-control);color:var(--txt);font:inherit;font-size:13px;font-weight:700;min-width:74px}
+.page-select:focus-visible{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-ring)}
+.field-hint{font-size:11.5px;color:var(--txt-3);line-height:1.6;margin:-4px 0 10px}
+.pager{display:none;align-items:center;justify-content:center;gap:10px;margin-top:14px;font-size:12.5px;color:var(--txt-3);font-weight:700}
+.pager.on{display:flex}
+.pager button{padding:5px 12px;border-radius:var(--r-pill);border:1px solid var(--hairline);background:var(--surface-chip);color:var(--txt-2);font-weight:800;cursor:pointer}
+.pager button:disabled{opacity:.4;cursor:default}
+
+.children-list .section{margin:10px 0 0}
+.children-list .section-head{padding-left:10px}
+body:not(.editing) .item.has-children .item-hit{cursor:default}
 /* 01 设计变量 */
 :root{
   color-scheme:light;
@@ -1420,6 +1449,7 @@ html.perf-lite *{transition-duration:90ms!important}
     <div class="form-field"><label class="form-label" for="linkTags">标签（用逗号或空格分隔）</label><input class="form-input" id="linkTags" type="text" placeholder="例如：工具, 效率, 系统"></div>
     <div class="form-field"><label class="form-label" for="linkId">唯一 ID（留空自动生成）</label><input class="form-input" id="linkId" type="text" placeholder="例如：my-custom-id"></div>
     <div class="form-field"><label class="form-label" for="linkGroup">所属分类</label><select class="form-input" id="linkGroup"></select></div>
+    <div class="form-field"><label class="form-label" for="linkPage">显示在页码</label><select class="page-select" id="linkPage"></select><p class="field-hint">留“跟随分类”则与该栏目同页。</p></div>
     <div class="form-actions"><button class="btn" type="button" data-modal-close>取消</button><button class="btn primary" id="linkOk" type="button">保存</button></div>
   </div>
 </div>
@@ -1432,6 +1462,8 @@ html.perf-lite *{transition-duration:90ms!important}
       <button class="modal-close" type="button" data-modal-close aria-label="关闭"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
     </div>
     <div class="form-field"><label class="form-label" for="groupName">分类名称</label><input class="form-input" id="groupName" type="text"></div>
+    <div class="form-field"><label class="form-label" for="groupParent">上级栏目（留空为一级）</label><select class="form-input" id="groupParent"></select><p class="field-hint">支持一级→二级→三级→四级，共 4 级。超过 4 级的条目不可再建子栏目。</p></div>
+    <div class="form-field"><label class="form-label" for="groupPage">显示在页码</label><select class="page-select" id="groupPage"></select><p class="field-hint">选择该栏目出现在第几页；无页码数据时默认第 1 页。</p></div>
     <div class="form-field"><label class="form-label">图标</label><div class="icon-grid" id="iconPicker"></div></div>
     <div class="form-field"><label class="form-label">主题色</label><div class="color-grid" id="colorPicker"></div></div>
     <div class="form-actions"><button class="btn" type="button" data-modal-close>取消</button><button class="btn primary" id="groupOk" type="button">保存</button></div>
@@ -1933,6 +1965,86 @@ html.perf-lite *{transition-duration:90ms!important}
     document.addEventListener('visibilitychange', function () { if (document.hidden) leave(); });
   })();
 
+
+  /* ===== 层级 / 页码 工具 ===== */
+  var MAX_DEPTH = 4;
+  var PAGE_OPTIONS = [1,2,3,4,5,6,7,8,9,10];
+  var Nav = {
+    path: function () {
+      var p = (location.hash || '').replace(/^#\/?/, '');
+      return p.split('/').filter(function (s) { return s; }).map(decodeURIComponent);
+    },
+    go: function (arr) {
+      var base = location.pathname + location.search;
+      location.hash = '/' + arr.map(encodeURIComponent).join('/');
+      if (!arr.length && history.replaceState) history.replaceState(null, '', base);
+    },
+    depthOf: function (gi) {
+      var d = 0, cur = DataService.data[gi];
+      while (cur && cur.parent) { d++; cur = DataService.data[cur.parent]; if (d > 20) break; }
+      return d;
+    },
+    ancestors: function (gi) {
+      var out = [], cur = DataService.data[gi], guard = 0;
+      while (cur && cur.parent !== undefined && cur.parent !== null && DataService.data[cur.parent] && guard++ < 20) {
+        out.push(cur.parent); cur = DataService.data[cur.parent];
+      }
+      return out.reverse();
+    },
+    childrenOf: function (gi) {
+      var out = [];
+      for (var i = 0; i < DataService.data.length; i++) {
+        var g = DataService.data[i];
+        if (g && String(g.parent) === String(gi)) out.push(i);
+      }
+      return out;
+    },
+    pageOf: function (gi) {
+      var g = DataService.data[gi];
+      if (!g) return 1;
+      if (g.page) return Number(g.page);
+      return (g.parent !== undefined && g.parent !== null && DataService.data[g.parent]) ? Nav.pageOf(g.parent) : 1;
+    },
+    currentPage: function () {
+      var q = new URLSearchParams(location.search).get('page');
+      var n = parseInt(q || '', 10);
+      return (n && n > 0) ? n : 1;
+    },
+    setPage: function (n) {
+      var u = new URL(location.href);
+      if (n > 1) u.searchParams.set('page', String(n)); else u.searchParams.delete('page');
+      history.replaceState(null, '', u.pathname + u.search + location.hash);
+      if (Renderer && Renderer.render) Renderer.render();
+    },
+    pageOptions: function (sel) {
+      var out = '', seen = {};
+      PAGE_OPTIONS.forEach(function (n) { if (!seen[n]) { seen[n] = 1; out += '<option value="' + n + '"' + (n === sel ? ' selected' : '') + '>第 ' + n + ' 页</option>'; } });
+      if (sel && !seen[sel]) out += '<option value="' + sel + '" selected>第 ' + sel + ' 页</option>';
+      return out;
+    },
+    parentOptions: function (excludeGi, sel) {
+      var out = '<option value="">（一级栏目）</option>';
+      for (var i = 0; i < DataService.data.length; i++) {
+        var g = DataService.data[i];
+        if (!g || i === excludeGi) continue;
+        var anc = Nav.ancestors(i);
+        if (excludeGi >= 0 && anc.indexOf(excludeGi) >= 0) continue;
+        var depth = Nav.depthOf(i);
+        if (depth >= MAX_DEPTH - 1) continue;
+        var prefix = new Array(depth + 1).join('　');
+        out += '<option value="' + i + '"' + (String(sel) === String(i) ? ' selected' : '') + '>' + prefix + (g.icon || '') + ' ' + (g.category || '') + '</option>';
+      }
+      return out;
+    },
+    fillSelects: function (excludeGi) {
+      var ps = document.getElementById('groupParent');
+      if (ps) { var pv = ps.value; ps.innerHTML = Nav.parentOptions(excludeGi, excludeGi >= 0 ? (DataService.data[excludeGi] || {}).parent : ''); if (pv && !ps.value && pv !== '') ps.value = pv; }
+      var gp = document.getElementById('groupPage');
+      if (gp) gp.innerHTML = Nav.pageOptions(excludeGi >= 0 ? (DataService.data[excludeGi] || {}).page : 1);
+      var lp = document.getElementById('linkPage');
+      if (lp) lp.innerHTML = '<option value="">跟随分类</option>' + Nav.pageOptions(0);
+    }
+  };
   /* 数据结构校验 */
   var Schema = {
     MAX_CATEGORIES: 100,
@@ -1947,6 +2059,7 @@ html.perf-lite *{transition-duration:90ms!important}
       var out = [];
       for (var i = 0; i < raw.length && i < this.MAX_CATEGORIES; i++) {
         var group = raw[i];
+        if (group && typeof group === 'object') group._idx = i;
         if (!group || typeof group !== 'object') continue;
         var category = Utils.clean(group.category, 50);
         if (!category) continue;
@@ -1979,6 +2092,8 @@ html.perf-lite *{transition-duration:90ms!important}
 
             var id = Utils.clean(source.id, CFG.META.ID_MAX);
             if (id) item.id = id;
+            var ipg = parseInt(source.page, 10);
+            if (ipg && ipg > 0) item.page = Math.min(ipg, 999);
 
             var tags = Utils.cleanTags(source.tags);
             if (tags.length) item.tags = tags;
@@ -2011,6 +2126,22 @@ html.perf-lite *{transition-duration:90ms!important}
           items: items
         };
         if (group.itemOrder === 'manual') node.itemOrder = 'manual';
+        var pg = parseInt(group.page, 10);
+        if (pg && pg > 0) node.page = Math.min(pg, 999);
+        var depth = 0, cur = group;
+        while (cur && cur.parent !== undefined && cur.parent !== null && cur.depthGuard !== 1 && depth < 30) {
+          depth++;
+          var pid = String(cur.parent);
+          var found = null;
+          for (var pi = 0; pi < raw.length; pi++) { if (raw[pi] && String(raw[pi]._idx) === pid) { found = raw[pi]; break; } }
+          if (!found && /^\d+$/.test(pid) && raw[pid]) found = raw[pid];
+          cur = found || null;
+        }
+        if (depth >= MAX_DEPTH) { if (node.page === undefined) node.page = 1; }
+        if (group.parent !== undefined && group.parent !== null && String(group.parent) !== '') {
+          var pid2 = parseInt(group.parent, 10);
+          node.parent = isNaN(pid2) ? null : pid2;
+        }
 
         out.push(node);
       }
@@ -2713,6 +2844,8 @@ html.perf-lite *{transition-duration:90ms!important}
       li.dataset.gi = String(gi);
       li.dataset.ii = String(ii);
       li.dataset.popup = (item.popup && item.popup.length) ? '1' : '0';
+      li._itemId = item.id || '';
+      if (Nav.childrenOf(gi).length && !Mode.isEditing()) li.classList.add('has-children');
 
       /* 原生 button 作为主点击区，避免嵌套交互元素 */
       var hit = Dom.el('button', 'item-hit');
@@ -2722,7 +2855,8 @@ html.perf-lite *{transition-duration:90ms!important}
       var body = Dom.el('span', 'item-body');
       var title = Dom.el('span', 'item-title');
       title.appendChild(Dom.el('span', 'item-title-txt', item.name));
-      if (item.tags && item.tags.length) title.appendChild(Dom.el('span', 'item-tag', item.tags[0]));
+      if (item.tags && item.tags.length && Mode.isEditing()) title.appendChild(Dom.el('span', 'item-tag', item.tags[0]));
+      if (item.page && item.page > 1) title.appendChild(Dom.el('span', 'item-page', 'P' + item.page));
       body.appendChild(title);
 
       /* 卡片图标统一为“分享”标志形状（方框 + 向上箭头） */
@@ -2730,9 +2864,18 @@ html.perf-lite *{transition-duration:90ms!important}
 
       var shareBtn = Dom.el('button', 'item-share');
       shareBtn.type = 'button';
+      if (Mode.isEditing()) {
+        shareBtn.dataset.act = 'copy-url';
+        shareBtn.dataset.url = item.url || '';
+        shareBtn.title = '复制网址';
+        shareBtn.setAttribute('aria-label', '复制 ' + (item.name || '') + ' 的网址');
+      } else {
       shareBtn.title = '分享';
       shareBtn.setAttribute('aria-label', '分享 ' + (item.name || ''));
-      shareBtn.innerHTML = '<svg class="item-share-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><line x1="8.3" y1="10.8" x2="15.7" y2="6.9"/><line x1="8.3" y1="13.2" x2="15.7" y2="17.1"/></svg>';
+      shareBtn.innerHTML = Mode.isEditing()
+        ? '<svg class="item-share-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M14 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h3"/></svg>'
+        : '<svg class="item-share-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5.5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="18.5" r="2.6"/><line x1="8.3" y1="10.8" x2="15.7" y2="6.9"/><line x1="8.3" y1="13.2" x2="15.7" y2="17.1"/></svg>';
+      }
 
       var actions = Dom.el('div', 'item-actions');
       actions.appendChild(actionBtn({ act: 'up-item', gi: gi, ii: ii, label: '↑', title: '上移', disabled: pos <= 0 }));
@@ -2762,6 +2905,20 @@ html.perf-lite *{transition-duration:90ms!important}
       title.id = 'sec-' + gi;
 
       var count = Dom.el('span', 'section-count', group.items.length + ' 条');
+      var childIds = Nav.childrenOf(gi);
+      var isChild = (group.parent !== undefined && group.parent !== null && DataService.data[group.parent]);
+      if (childIds.length && !Mode.isEditing() && !isChild) {
+        var caret = Dom.el('button', 'item-caret');
+        caret.type = 'button';
+        caret.textContent = '▶';
+        caret.title = '展开子栏目';
+        caret.dataset.act = 'toggle-children';
+        caret.dataset.gi = String(gi);
+        head.appendChild(caret);
+      }
+      if (isChild) section.classList.add('is-child');
+      var pgBadge = Dom.el('span', 'group-page', 'P' + Nav.pageOf(gi));
+      pgBadge.title = '该栏目显示在第 ' + Nav.pageOf(gi) + ' 页';
       var rule = Dom.el('div', 'section-rule');
       rule.style.setProperty('--c-line', line);
 
@@ -2775,7 +2932,7 @@ html.perf-lite *{transition-duration:90ms!important}
       actions.appendChild(actionBtn({ act: 'edit-group', gi: gi, label: '✎', title: '编辑分类' }));
       actions.appendChild(actionBtn({ act: 'del-group', gi: gi, label: '✕', title: '删除分类', danger: true }));
 
-      head.append(icon, title, count, rule, actions);
+      head.append(icon, title, count, pgBadge, rule, actions);
       section.appendChild(head);
 
       var list = Dom.el('ul', 'item-list');
@@ -2840,6 +2997,7 @@ html.perf-lite *{transition-duration:90ms!important}
     function render(options) {
       var app = nodes.app;
       if (!app) return;
+      if (!Renderer._view) Renderer._view = { crumbs: [], curGi: -1, page: 1, groups: [] };
 
       clearSkeleton();
 
@@ -2849,9 +3007,53 @@ html.perf-lite *{transition-duration:90ms!important}
       if (!Array.isArray(list) || !list.length) {
         next = emptyStateNode();
       } else {
+        var V = Renderer._view || { groups: [], crumbs: [], curGi: -1, page: 1 };
         var fragment = document.createDocumentFragment();
-        for (var i = 0; i < list.length; i++) {
-          fragment.appendChild(buildSection(list[i], i, list.length));
+
+        var crumbWrap = Dom.el('div', 'cat-crumbs' + (V.crumbs.length && !Mode.isEditing() ? ' on' : ''));
+        if (V.crumbs.length && !Mode.isEditing()) {
+          var home = Dom.el('button', 'cat-crumb', '全部');
+          home.type = 'button'; home.dataset.act = 'nav-home';
+          crumbWrap.appendChild(home);
+          for (var ci = 0; ci < V.crumbs.length; ci++) {
+            crumbWrap.appendChild(Dom.el('span', 'cat-crumb-sep', '›'));
+            var last = (ci === V.crumbs.length - 1);
+            var cr = Dom.el(last ? 'span' : 'button', 'cat-crumb' + (last ? ' cur' : ''), V.crumbs[ci]);
+            if (!last) { cr.type = 'button'; cr.dataset.act = 'nav-crumb'; cr.dataset.idx = String(ci); }
+            crumbWrap.appendChild(cr);
+          }
+          fragment.appendChild(crumbWrap);
+        }
+
+        for (var i = 0; i < V.groups.length; i++) {
+          var gi = V.groups[i];
+          var sec = buildSection(list[gi], gi, V.groups.length);
+          fragment.appendChild(sec);
+          if (!Mode.isEditing() && V.curGi === gi) {
+            var kids = Nav.childrenOf(gi);
+            if (kids.length) {
+              var ul = Dom.el('ul', 'children-list');
+              ul.dataset.parent = String(gi);
+              for (var kj = 0; kj < kids.length; kj++) {
+                var ksec = buildSection(list[kids[kj]], kids[kj], kids.length);
+                ksec.classList.add('is-child-section');
+                ul.appendChild(Dom.el('li', null, ksec));
+              }
+              fragment.appendChild(ul);
+            }
+          }
+        }
+
+        if (!Mode.isEditing() && V.curGi < 0 && !keyword) {
+          var totalPages = 1;
+          for (var pgi2 = 0; pgi2 < list.length; pgi2++) { var pp = Nav.pageOf(pgi2); if (pp > totalPages) totalPages = pp; }
+          if (totalPages > 1) {
+            var pager = Dom.el('div', 'pager on');
+            var prev = Dom.el('button', null, '‹ 上一页'); prev.type = 'button'; prev.disabled = V.page <= 1; prev.dataset.act = 'page-prev';
+            var nextb = Dom.el('button', null, '下一页 ›'); nextb.type = 'button'; nextb.disabled = V.page >= totalPages; nextb.dataset.act = 'page-next';
+            pager.append(prev, Dom.el('span', null, '第 ' + V.page + ' / ' + totalPages + ' 页'), nextb);
+            fragment.appendChild(pager);
+          }
         }
         next = fragment;
       }
@@ -2946,6 +3148,51 @@ html.perf-lite *{transition-duration:90ms!important}
     },
 
     build: function (keyword) {
+      /* 层级 / 分页视图状态 */
+      var editingNow = Mode.isEditing();
+      var crumbs = Nav.path();
+      var rootOnly = !editingNow && crumbs.length === 0;
+      var curGi = -1;
+      if (crumbs.length) {
+        for (var ci = 0; ci < DataService.data.length; ci++) {
+          if (String(DataService.data[ci].category) === crumbs[crumbs.length - 1] &&
+              String((DataService.data[ci].ancestors||[]).join('/')) === crumbs.slice(0, -1).join('/')) { curGi = ci; break; }
+        }
+        if (curGi < 0) { for (var ci2 = 0; ci2 < DataService.data.length; ci2++) { if (String(DataService.data[ci2].category) === crumbs[crumbs.length - 1]) { curGi = ci2; break; } } }
+      }
+      var pageNo = Nav.currentPage();
+      var viewGroups = [];
+      for (var gi0 = 0; gi0 < DataService.data.length; gi0++) {
+        var g0 = DataService.data[gi0];
+        if (!g0) continue;
+        if (rootOnly) { if (g0.parent === undefined || g0.parent === null || !DataService.data[g0.parent]) viewGroups.push(gi0); continue; }
+        if (editingNow) { viewGroups.push(gi0); continue; }
+        if (curGi >= 0) {
+          if (String(g0.parent) === String(curGi)) { viewGroups.push(gi0); continue; }
+          if (gi0 === curGi) viewGroups.push(gi0);
+        }
+      }
+      var shownGroups = [];
+      for (var vgi = 0; vgi < viewGroups.length; vgi++) {
+        var ggi = viewGroups[vgi];
+        if (!keyword) { shownGroups.push(ggi); continue; }
+        var gg = DataService.data[ggi];
+        var hitSelf = Utils.normalize(gg.category).indexOf(query) >= 0;
+        var hitChild = false;
+        for (var ki = 0; ki < gg.items.length; ki++) {
+          var kit = gg.items[ki];
+          if (kit.placeholder) continue;
+          if (Utils.normalize(kit.name).indexOf(query) >= 0 || Utils.normalize(kit.desc || '').indexOf(query) >= 0) { hitChild = true; break; }
+        }
+        if (hitSelf || hitChild) shownGroups.push(ggi);
+      }
+      if (!editingNow && !keyword && curGi < 0) {
+        var paged = [];
+        for (var pgi = 0; pgi < shownGroups.length; pgi++) { if (Nav.pageOf(shownGroups[pgi]) === pageNo) paged.push(shownGroups[pgi]); }
+        if (!paged.length && pageNo > 1) { Nav.setPage(1); return; }
+        shownGroups = paged;
+      }
+      Renderer._view = { crumbs: crumbs, curGi: curGi, page: pageNo, groups: shownGroups };
       var query = Utils.normalize(keyword);
       if (!query) return [];
       var out = [];
@@ -3406,6 +3653,9 @@ html.perf-lite *{transition-duration:90ms!important}
         document.getElementById('linkDesc').value = item.desc || '';
         document.getElementById('linkDetail').value = item.detail || '';
         document.getElementById('linkTags').value = Array.isArray(item.tags) ? item.tags.join(', ') : '';
+        Nav.fillSelects(gi);
+        var lpSel = document.getElementById('linkPage');
+        if (lpSel) lpSel.value = item.page ? String(item.page) : '';
         document.getElementById('linkId').value = item.id || '';
 
         var hasPopup = !isNew && item.popup && item.popup.length > 0;
@@ -3469,6 +3719,8 @@ html.perf-lite *{transition-duration:90ms!important}
         }
 
         if (tags.length) next.tags = tags;
+        var lpv = parseInt(document.getElementById('linkPage').value, 10);
+        if (lpv && lpv > 0) next.page = lpv;
 
         /* 用对象引用重新定位，避免任何一次重渲染导致的数组下标漂移 */
         var fromGi = linkCtx.gi;
@@ -3524,6 +3776,7 @@ html.perf-lite *{transition-duration:90ms!important}
 
         document.getElementById('groupTitle').textContent = isNew ? '添加分类' : '编辑分类';
         document.getElementById('groupName').value = group.category || '';
+        Nav.fillSelects(gi);
 
         var iconPicker = document.getElementById('iconPicker');
         if (iconPicker) {
@@ -3580,6 +3833,17 @@ html.perf-lite *{transition-duration:90ms!important}
           target.category = name;
           target.icon = groupCtx.icon;
           target.color = groupCtx.color;
+        }
+        var parentVal = document.getElementById('groupParent').value;
+        var pageVal = document.getElementById('groupPage').value;
+        var dest = groupCtx.gi < 0 ? DataService.data[DataService.data.length - 1] : DataService.data[groupCtx.gi];
+        if (dest) {
+          var pid = parseInt(parentVal, 10);
+          if (parentVal === '' || isNaN(pid) || pid === groupCtx.gi || !DataService.data[pid]) delete dest.parent;
+          else dest.parent = pid;
+          var pn = parseInt(pageVal, 10);
+          if (pn && pn > 0) dest.page = pn; else delete dest.page;
+          if (dest.parent !== undefined && DataService.data[dest.parent] && DataService.data[dest.parent].page && !pageVal) delete dest.page;
         }
 
         var saved = DataService.persist();
@@ -3877,6 +4141,24 @@ html.perf-lite *{transition-duration:90ms!important}
       var gi = parseInt(btn.dataset.gi, 10);
       var ii = btn.dataset.ii ? parseInt(btn.dataset.ii, 10) : -1;
 
+      if (action === 'toggle-children') {
+        var box = document.querySelector('.children-list[data-parent="' + gi + '"]');
+        var btnC = document.querySelector('.item-caret[data-gi="' + gi + '"]');
+        if (box) { var opening = box.style.display === 'none'; box.style.display = opening ? '' : 'none'; if (btnC) btnC.classList.toggle('open', opening); }
+        else { Nav.go(Nav.ancestors(gi).concat([DataService.data[gi].category])); }
+        return;
+      }
+      if (action === 'nav-home') { Nav.go([]); return; }
+      if (action === 'nav-crumb') { var idx = parseInt(btn.dataset.idx, 10) || 0; Nav.go(Nav.path().slice(0, idx + 1)); return; }
+      if (action === 'page-prev') { Nav.setPage(Math.max(1, Nav.currentPage() - 1)); return; }
+      if (action === 'page-next') { Nav.setPage(Nav.currentPage() + 1); return; }
+      if (action === 'copy-url') {
+        var u = btn.dataset.url || '';
+        if (u && navigator.clipboard) {
+          navigator.clipboard.writeText(u).then(function(){ Toast.show('网址已复制'); }, function(){ Toast.show('复制失败，请手动复制'); });
+        } else if (u) { Toast.show(u); }
+        return;
+      }
       if (action === 'add-item') Forms.openLinkForm(gi, -1);
       else if (action === 'up-item') Actions.moveItem(gi, ii, -1);
       else if (action === 'down-item') Actions.moveItem(gi, ii, 1);
@@ -4157,6 +4439,7 @@ html.perf-lite *{transition-duration:90ms!important}
     } catch (e) {}
   }
 
+  if (typeof window !== 'undefined') window.addEventListener('hashchange', function () { if (Renderer && Renderer.render) Renderer.render(); });
   /* 启动 */
   function boot() {
     Theme.init();
