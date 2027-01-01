@@ -4168,6 +4168,7 @@ html.perf-lite *{transition-duration:90ms!important}
   window.__AF_NAV__ = { version: CFG.APP_VERSION, data: DataService, mode: Mode };
 })(window, document);
 </script>
+
 <script id="afPager">
 /* ============================================================================
  * 分类网格分页 · v6（单块自包含）
@@ -4900,172 +4901,300 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   };
 })(window, document);
 </script>
-<script id="afAdmin">
-/* 管理员入口 v3 · 干净登录框 */
-(function (window, document) {
-'use strict';
-if (window.AF_ADMIN_PATCH && window.AF_ADMIN_PATCH.version >= 3) return;
-var API = window.__AF_NAV__ || null;
-var inp = null, btn = null, errEl = null, hiddenInput = null, saveBtn = null, busyTimer = 0;
 
-var CSS = `
-body.editing .item-actions .item-share{opacity:1 !important;color:var(--txt-2);background:var(--surface-chip);border-color:var(--hairline)}
-body.editing .item-actions .item-share:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-ring)}
-body.editing .item-actions .item-share.copied{background:var(--accent);color:#fff;border-color:transparent}
-#btnSettings svg.af-avatar{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-body.admin-mode #btnSettings{color:var(--success);border-color:rgba(23,163,74,.30);background:var(--success-soft)}
+<script id="afAdmin">
+/* ============================================================================
+ * 管理员入口补丁 · v2
+ *   01 分享按钮去掉发灰
+ *   02 右上角铅笔 → 管理员头像
+ *   03 游客编辑入口断开
+ *   04 自建极简登录框：一个输入框 + 一个按钮
+ * ========================================================================== */
+(function (window, document) {
+  'use strict';
+  if (window.AF_ADMIN_PATCH && window.AF_ADMIN_PATCH.version >= 2) return;
+
+  var API = window.__AF_NAV__ || null;
+  var inp = null, btn = null, errEl = null, hiddenInput = null, saveBtn = null, busyTimer = 0;
+
+  /* ======================= 样式 ======================= */
+  var CSS = `
+/* 01 编辑操作条里的分享按钮：不再发灰 */
+body.editing .item-actions .item-share{
+  opacity:1 !important;
+  color:var(--txt-2);
+  background:var(--surface-chip);
+  border-color:var(--hairline)
+}
+body.editing .item-actions .item-share .item-share-ico{opacity:.92}
+body.editing .item-actions .item-share:hover{
+  background:var(--accent-soft);color:var(--accent);border-color:var(--accent-ring)
+}
+body.editing .item-actions .item-share.copied{
+  background:var(--accent);color:#fff;border-color:transparent
+}
+
+/* 02 管理员头像 */
+#btnSettings svg.af-avatar{
+  width:21px;height:21px;
+  fill:none;stroke:currentColor;stroke-width:1.9;
+  stroke-linecap:round;stroke-linejoin:round
+}
+body.admin-mode #btnSettings{
+  color:var(--success);
+  border-color:rgba(23,163,74,.30);
+  background:var(--success-soft)
+}
 html.dark body.admin-mode #btnSettings{border-color:rgba(74,222,128,.32)}
-#ghModal .af-login-box{max-width:380px}
-#ghModal .af-login{margin-top:4px}
-#ghModal .af-login-input{display:block;width:100%;height:46px;padding:0 14px;border-radius:var(--r-2);border:1px solid var(--line-2);background:var(--surface-control);color:var(--txt);font-family:var(--mono);font-size:13px;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
-#ghModal .af-login-input::placeholder{color:var(--txt-3);font-family:var(--sans);font-size:13.5px}
-#ghModal .af-login-input:focus{border-color:var(--accent);background:var(--surface-raised);box-shadow:0 0 0 4px var(--accent-ring)}
-#ghModal .af-login-btn{display:block;width:100%;height:46px;margin-top:14px;border-radius:var(--r-2);border:1px solid transparent;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-family:inherit;font-size:14px;font-weight:800;box-shadow:0 10px 24px -14px var(--accent-glow);transition:filter .18s var(--ease),transform .32s var(--jelly)}
+
+/* 04 极简登录框 */
+#ghModal .af-login-box{max-width:400px}
+
+#ghModal .af-login{margin-top:2px}
+#ghModal .af-login-input{
+  display:block;width:100%;height:46px;
+  padding:0 14px;
+  border-radius:var(--r-2);
+  border:1px solid var(--line-2);
+  background:var(--surface-control);
+  color:var(--txt);
+  font-family:var(--mono);font-size:13px;
+  outline:none;
+  -webkit-appearance:none;appearance:none;
+  transition:border-color .2s var(--ease),box-shadow .2s var(--ease),background .2s var(--ease)
+}
+#ghModal .af-login-input::placeholder{
+  color:var(--txt-3);
+  font-family:var(--sans);font-size:13.5px
+}
+#ghModal .af-login-input:focus{
+  border-color:var(--accent);
+  background:var(--surface-raised);
+  box-shadow:0 0 0 4px var(--accent-ring)
+}
+html.dark #ghModal .af-login-input:focus{background:rgba(255,255,255,.11)}
+
+#ghModal .af-login-tip{
+  margin:10px 2px 0;
+  font-size:11.5px;line-height:1.7;color:var(--txt-3)
+}
+#ghModal .af-login-tip a{color:var(--accent);border-bottom:1px solid transparent}
+#ghModal .af-login-tip a:hover{border-bottom-color:var(--accent)}
+
+#ghModal .af-login-btn{
+  display:block;width:100%;height:46px;margin-top:18px;
+  border-radius:var(--r-2);
+  border:1px solid transparent;
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;
+  font-family:inherit;font-size:14px;font-weight:800;letter-spacing:.01em;
+  box-shadow:0 10px 24px -14px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.24);
+  transition:filter .18s var(--ease),transform .32s var(--jelly),opacity .2s var(--ease)
+}
 #ghModal .af-login-btn:hover{filter:brightness(1.05)}
 #ghModal .af-login-btn:active{transform:scale(.985)}
 #ghModal .af-login-btn[disabled]{opacity:.62;pointer-events:none}
-#ghModal .af-login-err{display:none;margin:10px 2px 0;font-size:12px;line-height:1.6;color:var(--danger)}
-#ghModal .af-login-err.show{display:block}
-`;
-var oldStyle = document.getElementById('afAdminCss');
-if (oldStyle && oldStyle.parentNode) oldStyle.parentNode.removeChild(oldStyle);
-var styleEl = document.createElement('style');
-styleEl.id = 'afAdminCss';
-styleEl.textContent = CSS;
-document.head.appendChild(styleEl);
 
-function avatarSVG() {
-return '<svg class="af-avatar" viewBox="0 0 24 24" aria-hidden="true">'
-+ '<circle cx="12" cy="8.3" r="3.5"/>'
-+ '<path d="M4.9 19.4a7.1 7.1 0 0 1 14.2 0"/>'
-+ '</svg>';
+#ghModal .af-login-err{
+  display:none;
+  gap:6px;align-items:flex-start;
+  margin:10px 2px 0;
+  font-size:12px;line-height:1.6;color:var(--danger)
 }
-function setupAdminButton() {
-var old = document.getElementById('btnSettings');
-if (!old || old.dataset.afAdmin === '1') return;
-var node = old.cloneNode(false);
-node.dataset.afAdmin = '1';
-node.innerHTML = avatarSVG();
-node.setAttribute('title', '管理员登录');
-node.setAttribute('aria-label', '管理员登录');
-old.parentNode.replaceChild(node, old);
-node.addEventListener('click', function (e) {
-e.preventDefault();
-e.stopPropagation();
-var tag = document.getElementById('brandTag');
-if (tag) tag.click();
-decorate();
-});
-}
-function buildUI() {
-var modal = document.getElementById('ghModal');
-if (!modal) return;
-var box = modal.querySelector('.modal-box');
-if (!box || box.dataset.afLogin === '1') return;
-hiddenInput = document.getElementById('ghToken');
-saveBtn = document.getElementById('ghSave');
-if (!hiddenInput || !saveBtn) return;
-box.dataset.afLogin = '1';
-box.classList.add('af-login-box');
-var title = document.getElementById('ghTitle');
-if (title) title.textContent = '管理员登录';
-var field = box.querySelector('.form-field');
-var adv = box.querySelector('details');
-var acts = box.querySelector('.form-actions');
-if (field) field.style.display = 'none';
-if (adv) adv.style.display = 'none';
-if (acts) acts.style.display = 'none';
-var wrap = document.createElement('div');
-wrap.className = 'af-login';
-inp = document.createElement('input');
-inp.type = 'password';
-inp.className = 'af-login-input';
-inp.setAttribute('placeholder', '输入密钥');
-inp.setAttribute('autocomplete', 'off');
-inp.setAttribute('autocapitalize', 'off');
-inp.setAttribute('autocorrect', 'off');
-inp.setAttribute('spellcheck', 'false');
-inp.addEventListener('keydown', function (e) {
-if (e.key === 'Enter') { e.preventDefault(); submit(); }
-});
-btn = document.createElement('button');
-btn.type = 'button';
-btn.className = 'af-login-btn';
-btn.textContent = '登录';
-btn.addEventListener('click', submit);
-errEl = document.createElement('p');
-errEl.className = 'af-login-err';
-wrap.appendChild(inp);
-wrap.appendChild(btn);
-wrap.appendChild(errEl);
-var head = box.querySelector('.modal-head');
-if (head && head.nextSibling) box.insertBefore(wrap, head.nextSibling);
-else box.appendChild(wrap);
-}
-function decorate() {
-buildUI();
-if (!inp) return;
-hideErr();
-setBusy(false);
-if (!inp.value && hiddenInput) inp.value = hiddenInput.value || '';
-inp.focus();
-}
-function setBusy(on) {
-clearTimeout(busyTimer);
-if (!btn) return;
-btn.disabled = !!on;
-btn.textContent = on ? '验证中…' : '登录';
-}
-function showErr(msg) {
-if (!errEl) return;
-errEl.textContent = msg;
-errEl.classList.add('show');
-}
-function hideErr() {
-if (!errEl) return;
-errEl.classList.remove('show');
-errEl.textContent = '';
-}
-function isAdmin() {
-if (API && API.mode && typeof API.mode.isAdmin === 'function') {
-try { return API.mode.isAdmin(); } catch (e) {}
-}
-return document.body.classList.contains('admin-mode');
-}
-function closeModal() {
-var modal = document.getElementById('ghModal');
-if (!modal || !modal.classList.contains('show')) return;
-var x = modal.querySelector('[data-modal-close]');
-if (x) x.click();
-}
-function submit() {
-if (!inp || !hiddenInput || !saveBtn) return;
-var raw = (inp.value || '').trim();
-if (!raw) { showErr('请输入密钥'); inp.focus(); return; }
-hideErr();
-hiddenInput.value = raw;
-setBusy(true);
-saveBtn.click();
-var started = Date.now();
-var timer = setInterval(function () {
-if (isAdmin()) { clearInterval(timer); setBusy(false); closeModal(); return; }
-if (Date.now() - started > 4200) {
-clearInterval(timer); setBusy(false); showErr('密钥无效或网络异常，请重试');
-}
-}, 200);
-}
-function init() {
-setupAdminButton();
-buildUI();
-document.documentElement.setAttribute('data-af-admin', '3');
-}
-if (document.readyState === 'loading') {
-document.addEventListener('DOMContentLoaded', init, { once: true });
-} else { init(); }
-setTimeout(init, 600);
-window.AF_ADMIN_PATCH = { version: 3, open: decorate };
+#ghModal .af-login-err.show{display:flex}
+`;
+
+  var oldStyle = document.getElementById('afAdminCss');
+  if (oldStyle && oldStyle.parentNode) oldStyle.parentNode.removeChild(oldStyle);
+  var styleEl = document.createElement('style');
+  styleEl.id = 'afAdminCss';
+  styleEl.textContent = CSS;
+  document.head.appendChild(styleEl);
+
+  /* ======================= 头像按钮 ======================= */
+  function avatarSVG() {
+    return '<svg class="af-avatar" viewBox="0 0 24 24" aria-hidden="true">'
+      + '<circle cx="12" cy="8.3" r="3.5"/>'
+      + '<path d="M4.9 19.4a7.1 7.1 0 0 1 14.2 0"/>'
+      + '</svg>';
+  }
+
+  function setupAdminButton() {
+    var old = document.getElementById('btnSettings');
+    if (!old || old.dataset.afAdmin === '1') return;
+
+    var node = old.cloneNode(false);   /* 丢掉原监听 = 断开游客编辑入口 */
+    node.dataset.afAdmin = '1';
+    node.innerHTML = avatarSVG();
+    node.setAttribute('title', '管理员登录');
+    node.setAttribute('aria-label', '管理员登录');
+    old.parentNode.replaceChild(node, old);
+
+    node.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var tag = document.getElementById('brandTag');
+      if (tag) tag.click();
+      decorate();
+    });
+  }
+
+  /* ======================= 登录框 ======================= */
+  function buildUI() {
+    var modal = document.getElementById('ghModal');
+    if (!modal) return;
+    var box = modal.querySelector('.modal-box');
+    if (!box || box.dataset.afLogin === '1') return;
+
+    hiddenInput = document.getElementById('ghToken');
+    saveBtn = document.getElementById('ghSave');
+    if (!hiddenInput || !saveBtn) return;
+
+    box.dataset.afLogin = '1';
+    box.classList.add('af-login-box');
+
+    var title = document.getElementById('ghTitle');
+    if (title) title.textContent = '管理员登录';
+
+    /* 原有表单 / 高级选项 / 按钮全部藏起来，但节点保留，事件不断 */
+    var field = box.querySelector('.form-field');
+    var adv = box.querySelector('details');
+    var acts = box.querySelector('.form-actions');
+    if (field) field.style.display = 'none';
+    if (adv) adv.style.display = 'none';
+    if (acts) acts.style.display = 'none';
+
+    var wrap = document.createElement('div');
+    wrap.className = 'af-login';
+
+    inp = document.createElement('input');
+    inp.type = 'password';
+    inp.className = 'af-login-input';
+    inp.setAttribute('placeholder', '粘贴仓库令牌');
+    inp.setAttribute('autocomplete', 'off');
+    inp.setAttribute('autocapitalize', 'off');
+    inp.setAttribute('autocorrect', 'off');
+    inp.setAttribute('spellcheck', 'false');
+    inp.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); submit(); }
+    });
+
+    var tip = document.createElement('p');
+    tip.className = 'af-login-tip';
+    tip.innerHTML = 'GitHub fine-grained token，勾 <code>Contents: Read and write</code>'
+      + ' · <a href="https://github.com/settings/personal-access-tokens/new" '
+      + 'target="_blank" rel="noopener noreferrer">去创建 →</a>';
+
+    btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'af-login-btn';
+    btn.textContent = '进入';
+    btn.addEventListener('click', submit);
+
+    errEl = document.createElement('p');
+    errEl.className = 'af-login-err';
+
+    wrap.appendChild(inp);
+    wrap.appendChild(tip);
+    wrap.appendChild(btn);
+    wrap.appendChild(errEl);
+
+    var head = box.querySelector('.modal-head');
+    if (head && head.nextSibling) box.insertBefore(wrap, head.nextSibling);
+    else box.appendChild(wrap);
+  }
+
+  function decorate() {
+    buildUI();
+    if (!inp) return;
+    hideErr();
+    setBusy(false);
+    if (!inp.value && hiddenInput) inp.value = hiddenInput.value || '';
+  }
+
+  function setBusy(on) {
+    clearTimeout(busyTimer);
+    if (!btn) return;
+    btn.disabled = !!on;
+    btn.textContent = on ? '验证中…' : '进入';
+  }
+
+  function showErr(msg) {
+    if (!errEl) return;
+    errEl.textContent = msg;
+    errEl.classList.add('show');
+  }
+
+  function hideErr() {
+    if (!errEl) return;
+    errEl.classList.remove('show');
+    errEl.textContent = '';
+  }
+
+  function isAdmin() {
+    if (API && API.mode && typeof API.mode.isAdmin === 'function') {
+      try { return API.mode.isAdmin(); } catch (e) {}
+    }
+    return document.body.classList.contains('admin-mode');
+  }
+
+  function closeModal() {
+    var modal = document.getElementById('ghModal');
+    if (!modal || !modal.classList.contains('show')) return;
+    var x = modal.querySelector('[data-modal-close]');
+    if (x) x.click();
+  }
+
+  function submit() {
+    if (!inp || !hiddenInput || !saveBtn) return;
+    var raw = (inp.value || '').trim();
+
+    if (!raw) {
+      showErr('请先粘贴令牌');
+      inp.focus();
+      return;
+    }
+
+    hideErr();
+    hiddenInput.value = raw;
+    setBusy(true);
+    saveBtn.click();
+
+    var started = Date.now();
+    var timer = setInterval(function () {
+      if (isAdmin()) {
+        clearInterval(timer);
+        setBusy(false);
+        closeModal();
+        return;
+      }
+      if (Date.now() - started > 4200) {
+        clearInterval(timer);
+        setBusy(false);
+        showErr('没能进入管理模式，检查令牌权限或网络后重试');
+      }
+    }, 200);
+  }
+
+  /* ======================= 启动 ======================= */
+  function init() {
+    setupAdminButton();
+    buildUI();
+    document.documentElement.setAttribute('data-af-admin', '2');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  setTimeout(init, 600);
+
+  window.AF_ADMIN_PATCH = { version: 2, open: decorate };
 })(window, document);
 </script>
+
 <script id="afIcons">
 /* ============================================================================
  * 分类图标精简 + 自定义 · v1
@@ -5316,6 +5445,7 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
   window.AF_ICONS_PATCH = { version: 1, common: COMMON, decorate: decoratePicker };
 })(window, document);
 </script>
+
 <script id="afFix">
 /* ============================================================================
  * 收尾修正 · v1
@@ -5437,6 +5567,7 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
   window.AF_FIX = { version: 1, icon: FALLBACK_ICON, run: fixFallbackIcons };
 })(window, document);
 </script>
+
 <script id="afCard">
 /* ============================================================================
  * 卡片交互 · v2
@@ -6122,6 +6253,168 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
     collapse: collapse,
     open: revealAndExpand
   };
+})(window, document);
+</script>
+
+<script id="afFix2">
+/* ============================================================================
+ * 收尾补丁 · v1
+ *   01 单链接「打开网站」改成满宽按钮
+ *   02 编辑模式里的分享按钮下线（长按已可复制链接）
+ *   03 接管所有动态创建的原站弹窗（快速入口等）→ 关掉并转成就地展开
+ * ========================================================================== */
+(function (window, document) {
+  'use strict';
+  if (window.AF_FIX2) return;
+
+  var BUILTIN = {
+    detailModal: 1,
+    linkModal: 1,
+    groupModal: 1,
+    ghModal: 1,
+    confirmModal: 1
+  };
+
+  /* ======================= 样式 ======================= */
+  var CSS = `
+/* 01 单链接：打开网站满宽 */
+.af-exp-acts{display:block}
+.af-exp-acts .af-exp-btn{
+  display:flex;
+  width:100%;
+  min-height:44px;
+  border-radius:var(--r-2);
+  font-size:13.5px;
+  font-weight:800
+}
+
+/* 02 分享按钮全面下线 */
+#app .item-share{display:none !important}
+body.editing .item-actions .item-share{display:none !important}
+`;
+
+  var oldStyle = document.getElementById('afFix2Css');
+  if (oldStyle && oldStyle.parentNode) oldStyle.parentNode.removeChild(oldStyle);
+  var styleEl = document.createElement('style');
+  styleEl.id = 'afFix2Css';
+  styleEl.textContent = CSS;
+  document.head.appendChild(styleEl);
+
+  /* ======================= 工具 ======================= */
+  function isEditing() {
+    var API = window.__AF_NAV__;
+    if (API && API.mode && typeof API.mode.isEditing === 'function') {
+      try { return API.mode.isEditing(); } catch (e) {}
+    }
+    return document.body.classList.contains('editing');
+  }
+
+  /* 取卡片纯标题（剔除标签文字） */
+  function titleOf(li) {
+    var t = li.querySelector('.item-title');
+    if (!t) return '';
+    var c = t.cloneNode(true);
+    var tag = c.querySelector('.item-tag');
+    if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+
+  function findCard(name) {
+    if (!name) return null;
+    var secs = document.querySelectorAll('.section[data-group]');
+    for (var i = 0; i < secs.length; i++) {
+      var lis = secs[i].querySelectorAll('.item-list > .item[data-gi]');
+      for (var k = 0; k < lis.length; k++) {
+        if (titleOf(lis[k]) === name) return lis[k];
+      }
+    }
+    /* 退一步：包含匹配 */
+    for (var m = 0; m < secs.length; m++) {
+      var ls = secs[m].querySelectorAll('.item-list > .item[data-gi]');
+      for (var n = 0; n < ls.length; n++) {
+        var label = titleOf(ls[n]);
+        if (label && (label.indexOf(name) >= 0 || name.indexOf(label) >= 0)) return ls[n];
+      }
+    }
+    return null;
+  }
+
+  function closeModal(modal) {
+    var btn = modal.querySelector('[data-modal-close]');
+    if (!btn) btn = modal.querySelector('.modal-mask');
+    if (btn) btn.click();
+  }
+
+  /* ======================= 接管动态弹窗 ======================= */
+  function handleModal(modal) {
+    if (!modal || !modal.isConnected) return;
+    if (!modal.classList.contains('show')) return;
+    if (isEditing()) return;
+    if (modal.id && BUILTIN[modal.id]) return;
+
+    var titleEl = modal.querySelector('.modal-title') || modal.querySelector('h2');
+    var name = titleEl ? titleEl.textContent.replace(/\s+/g, ' ').trim() : '';
+
+    closeModal(modal);
+
+    if (!name) return;
+    var li = findCard(name);
+    if (li && window.AF_CARD && typeof window.AF_CARD.open === 'function') {
+      window.AF_CARD.open(li);
+    }
+  }
+
+  function attach(modal) {
+    if (!modal || modal.dataset.afWatch === '1') return;
+    if (modal.id) return;              /* 站内自带的命名弹窗一概不动 */
+    modal.dataset.afWatch = '1';
+
+    new MutationObserver(function () { handleModal(modal); })
+      .observe(modal, { attributes: true, attributeFilter: ['class'] });
+
+    /* 弹窗可能在挂载时就已经带 show 了 */
+    if (modal.classList.contains('show')) {
+      setTimeout(function () { handleModal(modal); }, 60);
+    }
+  }
+
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    var list = root.querySelectorAll('.modal');
+    for (var i = 0; i < list.length; i++) attach(list[i]);
+  }
+
+  function watchModals() {
+    scan(document);
+
+    new MutationObserver(function (muts) {
+      for (var i = 0; i < muts.length; i++) {
+        var added = muts[i].addedNodes;
+        for (var k = 0; k < added.length; k++) {
+          var n = added[k];
+          if (n.nodeType !== 1) continue;
+          if (n.classList && n.classList.contains('modal')) attach(n);
+          else scan(n);
+        }
+      }
+    }).observe(document.body, { childList: true });
+  }
+
+  /* ======================= 启动 ======================= */
+  function init() {
+    watchModals();
+    document.documentElement.setAttribute('data-af-fix2', '1');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  setTimeout(init, 800);
+
+  window.AF_FIX2 = { version: 1 };
 })(window, document);
 </script>
 </body>
