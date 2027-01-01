@@ -4980,7 +4980,7 @@ wrap.className = 'af-login';
 inp = document.createElement('input');
 inp.type = 'password';
 inp.className = 'af-login-input';
-inp.setAttribute('placeholder', '粘贴仓库令牌');
+inp.setAttribute('placeholder', '输入密钥');
 inp.setAttribute('autocomplete', 'off');
 inp.setAttribute('autocapitalize', 'off');
 inp.setAttribute('autocorrect', 'off');
@@ -4991,7 +4991,7 @@ if (e.key === 'Enter') { e.preventDefault(); submit(); }
 btn = document.createElement('button');
 btn.type = 'button';
 btn.className = 'af-login-btn';
-btn.textContent = '进入';
+btn.textContent = '登录';
 btn.addEventListener('click', submit);
 errEl = document.createElement('p');
 errEl.className = 'af-login-err';
@@ -5014,7 +5014,7 @@ function setBusy(on) {
 clearTimeout(busyTimer);
 if (!btn) return;
 btn.disabled = !!on;
-btn.textContent = on ? '验证中…' : '进入';
+btn.textContent = on ? '验证中…' : '登录';
 }
 function showErr(msg) {
 if (!errEl) return;
@@ -5041,7 +5041,7 @@ if (x) x.click();
 function submit() {
 if (!inp || !hiddenInput || !saveBtn) return;
 var raw = (inp.value || '').trim();
-if (!raw) { showErr('请先粘贴令牌'); inp.focus(); return; }
+if (!raw) { showErr('请输入密钥'); inp.focus(); return; }
 hideErr();
 hiddenInput.value = raw;
 setBusy(true);
@@ -5050,7 +5050,7 @@ var started = Date.now();
 var timer = setInterval(function () {
 if (isAdmin()) { clearInterval(timer); setBusy(false); closeModal(); return; }
 if (Date.now() - started > 4200) {
-clearInterval(timer); setBusy(false); showErr('令牌无效或网络异常，请重试');
+clearInterval(timer); setBusy(false); showErr('密钥无效或网络异常，请重试');
 }
 }, 200);
 }
@@ -5064,6 +5064,377 @@ document.addEventListener('DOMContentLoaded', init, { once: true });
 } else { init(); }
 setTimeout(init, 600);
 window.AF_ADMIN_PATCH = { version: 3, open: decorate };
+})(window, document);
+</script>
+<script id="afIcons">
+/* ============================================================================
+ * 分类图标精简 + 自定义 · v1
+ *   01 只保留常用图标（其余隐藏，不删 DOM，原选择逻辑完全不动）
+ *   02 末尾追加一个「自定义」格子，直接输入 emoji
+ *   03 保存后补写自定义图标到数据并刷新该分类图标
+ * ========================================================================== */
+(function (window, document) {
+  'use strict';
+  if (window.AF_ICONS_PATCH) return;
+
+  var API = window.__AF_NAV__ || null;
+
+  /* ===== 保留的常用图标（想加/减直接改这个数组） ===== */
+  var COMMON = [
+    '⭐','🏠','📁','🗂️','🌐','🔗','🧭','📌',
+    '🎵','🎬','📺','🎮','📚','📝','📊','🔥',
+    '🛠️','⚙️','🔧','🧩','💻','🖥️','📱','💾',
+    '☁️','📥','📦','🛡️','⚡','📡','💬','🛒'
+  ];
+
+  var customIcon = null;
+  var cell = null;
+  var cellInput = null;
+
+  /* ======================= 样式 ======================= */
+  var CSS = `
+#iconPicker .af-icon-cell{
+  position:relative;
+  padding:0;
+  border-style:dashed;
+  border-color:var(--line-2);
+  background:var(--surface-track)
+}
+#iconPicker .af-icon-cell.selected{
+  border-style:solid;
+  border-color:var(--accent);
+  background:var(--accent-soft)
+}
+#iconPicker .af-icon-input{
+  display:block;
+  width:100%;height:100%;
+  min-height:36px;
+  padding:0;
+  border:0;
+  background:transparent;
+  color:var(--txt);
+  font-family:inherit;
+  font-size:16px;
+  line-height:1;
+  text-align:center;
+  outline:none;
+  -webkit-appearance:none;appearance:none
+}
+#iconPicker .af-icon-input::placeholder{
+  color:var(--txt-3);
+  opacity:.6;
+  font-size:15px
+}
+#iconPicker .af-icon-input:focus{
+  box-shadow:inset 0 0 0 2px var(--accent-ring);
+  border-radius:inherit
+}
+`;
+
+  var oldStyle = document.getElementById('afIconCss');
+  if (oldStyle && oldStyle.parentNode) oldStyle.parentNode.removeChild(oldStyle);
+  var styleEl = document.createElement('style');
+  styleEl.id = 'afIconCss';
+  styleEl.textContent = CSS;
+  document.head.appendChild(styleEl);
+
+  /* ======================= 工具 ======================= */
+  function norm(s) {
+    return String(s == null ? '' : s).replace(/[\uFE0E\uFE0F]/g, '').trim();
+  }
+
+  var COMMON_SET = COMMON.map(norm);
+
+  function pickerEl() {
+    return document.getElementById('iconPicker');
+  }
+
+  function groupNameNow() {
+    var el = document.getElementById('groupName');
+    return el ? String(el.value || '').trim() : '';
+  }
+
+  function dataOf() {
+    return (API && API.data && Array.isArray(API.data.data)) ? API.data.data : null;
+  }
+
+  /* ======================= 装饰图标格 ======================= */
+  function decoratePicker() {
+    var pick = pickerEl();
+    if (!pick) return;
+
+    /* 每次打开都是新建的格子，看有没有我的自定义格子就知道要不要重建 */
+    if (pick.querySelector('.af-icon-cell')) {
+      syncFromGroup();
+      return;
+    }
+
+    customIcon = null;
+
+    /* 01 隐藏不常用（当前选中的那个一定留着） */
+    Array.prototype.forEach.call(pick.querySelectorAll('.icon-option'), function (btn) {
+      var t = norm(btn.textContent);
+      if (COMMON_SET.indexOf(t) >= 0) return;
+      if (btn.classList.contains('selected')) return;
+      btn.style.display = 'none';
+    });
+
+    /* 02 末尾追加自定义格 */
+    cell = document.createElement('div');
+    cell.className = 'icon-option af-icon-cell';
+    cell.setAttribute('title', '自定义图标');
+
+    cellInput = document.createElement('input');
+    cellInput.type = 'text';
+    cellInput.className = 'af-icon-input';
+    cellInput.setAttribute('placeholder', '＋');
+    cellInput.setAttribute('maxlength', '8');
+    cellInput.setAttribute('aria-label', '自定义图标');
+
+    cellInput.addEventListener('input', function () {
+      var v = norm(cellInput.value);
+      if (v) {
+        customIcon = (cellInput.value || '').trim();
+        Array.prototype.forEach.call(pick.querySelectorAll('.icon-option'), function (n) {
+          if (n !== cell) n.classList.remove('selected');
+        });
+        cell.classList.add('selected');
+      } else {
+        customIcon = null;
+        cell.classList.remove('selected');
+      }
+    });
+
+    cell.appendChild(cellInput);
+    pick.appendChild(cell);
+
+    /* 03 点预设 → 清掉自定义状态 */
+    pick.addEventListener('click', function (e) {
+      var opt = e.target && e.target.closest ? e.target.closest('.icon-option') : null;
+      if (!opt || opt === cell) return;
+      customIcon = null;
+      if (cellInput) cellInput.value = '';
+      if (cell) cell.classList.remove('selected');
+    });
+
+    syncFromGroup();
+  }
+
+  /* 打开时：如果这个分类的图标不在预设里，就把输入框填上它 */
+  function syncFromGroup() {
+    var pick = pickerEl();
+    if (!pick || !cell || !cellInput) return;
+
+    cell.classList.remove('selected');
+    cellInput.value = '';
+
+    if (pick.querySelector('.icon-option.selected')) return;   /* 预设已选中，说明不是自定义 */
+
+    var name = groupNameNow();
+    var data = dataOf();
+    if (!name || !data) return;
+
+    for (var i = 0; i < data.length; i++) {
+      if (String(data[i].category || '').trim() !== name) continue;
+      var icon = String(data[i].icon || '').trim();
+      if (!icon) return;
+      cellInput.value = icon;
+      cell.classList.add('selected');
+      return;
+    }
+  }
+
+  /* ======================= 保存后补写 ======================= */
+  function paintIcon(gi, icon) {
+    var sec = document.querySelector('.section[data-group="' + gi + '"]');
+    if (!sec) return;
+    var el = sec.querySelector('.section-icon');
+    if (!el) return;
+    el.textContent = icon;
+    el.classList.toggle('icon-badge', /^[A-Za-z0-9]{1,4}$/.test(icon));
+  }
+
+  function hookSave() {
+    var ok = document.getElementById('groupOk');
+    if (!ok || ok.dataset.afIconHook === '1') return;
+    ok.dataset.afIconHook = '1';
+
+    ok.addEventListener('click', function () {
+      var pending = customIcon;
+      if (!pending) return;
+
+      var name = groupNameNow();
+
+      setTimeout(function () {
+        var data = dataOf();
+        if (!data || !name) return;
+
+        var hit = -1;
+        for (var i = data.length - 1; i >= 0; i--) {
+          if (data[i] && String(data[i].category || '').trim() === name) { hit = i; break; }
+        }
+        if (hit < 0) return;
+        if (data[hit].icon === pending) return;
+
+        data[hit].icon = pending;
+        try { API.data.persist(); } catch (e) {}
+        paintIcon(hit, pending);
+      }, 0);
+
+      customIcon = null;
+    });
+  }
+
+  /* ======================= 监听分类弹窗 ======================= */
+  function watch() {
+    var modal = document.getElementById('groupModal');
+    if (!modal) return;
+
+    new MutationObserver(function () {
+      if (modal.classList.contains('show')) {
+        hookSave();
+        decoratePicker();
+      }
+    }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+  }
+
+  /* ======================= 启动 ======================= */
+  function init() {
+    watch();
+    hookSave();
+    document.documentElement.setAttribute('data-af-icons', '1');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  setTimeout(init, 600);
+
+  window.AF_ICONS_PATCH = { version: 1, common: COMMON, decorate: decoratePicker };
+})(window, document);
+</script>
+<script id="afFix">
+/* ============================================================================
+ * 收尾修正 · v1
+ *   01 顶部 AI.FENG 前的圆点：去掉闪烁、改成主题色；顺带断开这个旧入口
+ *   02 「加载异常」兜底分类的图标统一成 ⚠️（不再出现游戏手柄那种错位图标）
+ * ========================================================================== */
+(function (window, document) {
+  'use strict';
+  if (window.AF_FIX) return;
+
+  var API = window.__AF_NAV__ || null;
+
+  /* 兜底分类用哪个图标，只改这一处 */
+  var FALLBACK_ICON = '\u26A0\uFE0F';   /* ⚠️ */
+
+  var CSS = `
+/* 01 顶部圆点：常亮主题色，不再闪 */
+#brandTag{
+  pointer-events:none;
+  cursor:default
+}
+.brand-tag .brand-tag-dot,
+.brand-tag.admin-on .brand-tag-dot,
+.brand-tag.admin-dirty .brand-tag-dot{
+  background:var(--accent) !important;
+  opacity:.5 !important;
+  box-shadow:none !important;
+  animation:none !important
+}
+`;
+
+  var oldStyle = document.getElementById('afFixCss');
+  if (oldStyle && oldStyle.parentNode) oldStyle.parentNode.removeChild(oldStyle);
+  var styleEl = document.createElement('style');
+  styleEl.id = 'afFixCss';
+  styleEl.textContent = CSS;
+  document.head.appendChild(styleEl);
+
+  /* ======================= 02 兜底分类图标 ======================= */
+  function fixFallbackIcons() {
+    var data = (API && API.data && Array.isArray(API.data.data)) ? API.data.data : null;
+
+    /* 内存里也纠正，这样详情弹窗、搜索建议也跟着对 */
+    if (data) {
+      for (var i = 0; i < data.length; i++) {
+        var g = data[i];
+        if (!g) continue;
+        if (String(g.category || '').replace(/\s+/g, '').indexOf('加载异常') < 0) continue;
+        if (g.icon !== FALLBACK_ICON) g.icon = FALLBACK_ICON;
+      }
+    }
+
+    var secs = document.querySelectorAll('.section[data-group]');
+    for (var k = 0; k < secs.length; k++) {
+      var t = secs[k].querySelector('.section-title');
+      var name = t ? t.textContent.replace(/\s+/g, '') : '';
+      if (name.indexOf('加载异常') < 0) continue;
+
+      var si = secs[k].querySelector('.section-icon');
+      if (si && si.textContent !== FALLBACK_ICON) {
+        si.textContent = FALLBACK_ICON;
+        si.classList.remove('icon-badge');
+      }
+
+      var items = secs[k].querySelectorAll('.item-icon');
+      for (var m = 0; m < items.length; m++) {
+        if (items[m].textContent === FALLBACK_ICON) continue;
+        items[m].textContent = FALLBACK_ICON;
+        items[m].classList.remove('icon-badge');
+      }
+    }
+  }
+
+  /* ======================= 监听 ======================= */
+  var raf = 0;
+  function schedule() {
+    if (raf) return;
+    raf = requestAnimationFrame(function () {
+      raf = 0;
+      fixFallbackIcons();
+    });
+  }
+
+  function watch() {
+    if (!window.MutationObserver) return;
+
+    var app = document.getElementById('app');
+    if (app) {
+      new MutationObserver(schedule).observe(app, { childList: true });
+    }
+
+    new MutationObserver(schedule).observe(document.body, {
+      attributes: true,
+      attributeFilter: ['class']
+    });
+  }
+
+  function init() {
+    /* 断开旧入口：键盘也别能 Tab 到 */
+    var tag = document.getElementById('brandTag');
+    if (tag) {
+      tag.setAttribute('tabindex', '-1');
+      tag.setAttribute('aria-hidden', 'true');
+      tag.removeAttribute('title');
+    }
+    watch();
+    fixFallbackIcons();
+    document.documentElement.setAttribute('data-af-fix', '1');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  setTimeout(init, 600);
+
+  window.AF_FIX = { version: 1, icon: FALLBACK_ICON, run: fixFallbackIcons };
 })(window, document);
 </script>
 </body>
