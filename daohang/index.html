@@ -4900,5 +4900,171 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   };
 })(window, document);
 </script>
+<script id="afAdmin">
+/* 管理员入口 v3 · 干净登录框 */
+(function (window, document) {
+'use strict';
+if (window.AF_ADMIN_PATCH && window.AF_ADMIN_PATCH.version >= 3) return;
+var API = window.__AF_NAV__ || null;
+var inp = null, btn = null, errEl = null, hiddenInput = null, saveBtn = null, busyTimer = 0;
+
+var CSS = `
+body.editing .item-actions .item-share{opacity:1 !important;color:var(--txt-2);background:var(--surface-chip);border-color:var(--hairline)}
+body.editing .item-actions .item-share:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-ring)}
+body.editing .item-actions .item-share.copied{background:var(--accent);color:#fff;border-color:transparent}
+#btnSettings svg.af-avatar{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.admin-mode #btnSettings{color:var(--success);border-color:rgba(23,163,74,.30);background:var(--success-soft)}
+html.dark body.admin-mode #btnSettings{border-color:rgba(74,222,128,.32)}
+#ghModal .af-login-box{max-width:380px}
+#ghModal .af-login{margin-top:4px}
+#ghModal .af-login-input{display:block;width:100%;height:46px;padding:0 14px;border-radius:var(--r-2);border:1px solid var(--line-2);background:var(--surface-control);color:var(--txt);font-family:var(--mono);font-size:13px;outline:none;-webkit-appearance:none;appearance:none;transition:border-color .2s var(--ease),box-shadow .2s var(--ease)}
+#ghModal .af-login-input::placeholder{color:var(--txt-3);font-family:var(--sans);font-size:13.5px}
+#ghModal .af-login-input:focus{border-color:var(--accent);background:var(--surface-raised);box-shadow:0 0 0 4px var(--accent-ring)}
+#ghModal .af-login-btn{display:block;width:100%;height:46px;margin-top:14px;border-radius:var(--r-2);border:1px solid transparent;background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;font-family:inherit;font-size:14px;font-weight:800;box-shadow:0 10px 24px -14px var(--accent-glow);transition:filter .18s var(--ease),transform .32s var(--jelly)}
+#ghModal .af-login-btn:hover{filter:brightness(1.05)}
+#ghModal .af-login-btn:active{transform:scale(.985)}
+#ghModal .af-login-btn[disabled]{opacity:.62;pointer-events:none}
+#ghModal .af-login-err{display:none;margin:10px 2px 0;font-size:12px;line-height:1.6;color:var(--danger)}
+#ghModal .af-login-err.show{display:block}
+`;
+var oldStyle = document.getElementById('afAdminCss');
+if (oldStyle && oldStyle.parentNode) oldStyle.parentNode.removeChild(oldStyle);
+var styleEl = document.createElement('style');
+styleEl.id = 'afAdminCss';
+styleEl.textContent = CSS;
+document.head.appendChild(styleEl);
+
+function avatarSVG() {
+return '<svg class="af-avatar" viewBox="0 0 24 24" aria-hidden="true">'
++ '<circle cx="12" cy="8.3" r="3.5"/>'
++ '<path d="M4.9 19.4a7.1 7.1 0 0 1 14.2 0"/>'
++ '</svg>';
+}
+function setupAdminButton() {
+var old = document.getElementById('btnSettings');
+if (!old || old.dataset.afAdmin === '1') return;
+var node = old.cloneNode(false);
+node.dataset.afAdmin = '1';
+node.innerHTML = avatarSVG();
+node.setAttribute('title', '管理员登录');
+node.setAttribute('aria-label', '管理员登录');
+old.parentNode.replaceChild(node, old);
+node.addEventListener('click', function (e) {
+e.preventDefault();
+e.stopPropagation();
+var tag = document.getElementById('brandTag');
+if (tag) tag.click();
+decorate();
+});
+}
+function buildUI() {
+var modal = document.getElementById('ghModal');
+if (!modal) return;
+var box = modal.querySelector('.modal-box');
+if (!box || box.dataset.afLogin === '1') return;
+hiddenInput = document.getElementById('ghToken');
+saveBtn = document.getElementById('ghSave');
+if (!hiddenInput || !saveBtn) return;
+box.dataset.afLogin = '1';
+box.classList.add('af-login-box');
+var title = document.getElementById('ghTitle');
+if (title) title.textContent = '管理员登录';
+var field = box.querySelector('.form-field');
+var adv = box.querySelector('details');
+var acts = box.querySelector('.form-actions');
+if (field) field.style.display = 'none';
+if (adv) adv.style.display = 'none';
+if (acts) acts.style.display = 'none';
+var wrap = document.createElement('div');
+wrap.className = 'af-login';
+inp = document.createElement('input');
+inp.type = 'password';
+inp.className = 'af-login-input';
+inp.setAttribute('placeholder', '粘贴仓库令牌');
+inp.setAttribute('autocomplete', 'off');
+inp.setAttribute('autocapitalize', 'off');
+inp.setAttribute('autocorrect', 'off');
+inp.setAttribute('spellcheck', 'false');
+inp.addEventListener('keydown', function (e) {
+if (e.key === 'Enter') { e.preventDefault(); submit(); }
+});
+btn = document.createElement('button');
+btn.type = 'button';
+btn.className = 'af-login-btn';
+btn.textContent = '进入';
+btn.addEventListener('click', submit);
+errEl = document.createElement('p');
+errEl.className = 'af-login-err';
+wrap.appendChild(inp);
+wrap.appendChild(btn);
+wrap.appendChild(errEl);
+var head = box.querySelector('.modal-head');
+if (head && head.nextSibling) box.insertBefore(wrap, head.nextSibling);
+else box.appendChild(wrap);
+}
+function decorate() {
+buildUI();
+if (!inp) return;
+hideErr();
+setBusy(false);
+if (!inp.value && hiddenInput) inp.value = hiddenInput.value || '';
+inp.focus();
+}
+function setBusy(on) {
+clearTimeout(busyTimer);
+if (!btn) return;
+btn.disabled = !!on;
+btn.textContent = on ? '验证中…' : '进入';
+}
+function showErr(msg) {
+if (!errEl) return;
+errEl.textContent = msg;
+errEl.classList.add('show');
+}
+function hideErr() {
+if (!errEl) return;
+errEl.classList.remove('show');
+errEl.textContent = '';
+}
+function isAdmin() {
+if (API && API.mode && typeof API.mode.isAdmin === 'function') {
+try { return API.mode.isAdmin(); } catch (e) {}
+}
+return document.body.classList.contains('admin-mode');
+}
+function closeModal() {
+var modal = document.getElementById('ghModal');
+if (!modal || !modal.classList.contains('show')) return;
+var x = modal.querySelector('[data-modal-close]');
+if (x) x.click();
+}
+function submit() {
+if (!inp || !hiddenInput || !saveBtn) return;
+var raw = (inp.value || '').trim();
+if (!raw) { showErr('请先粘贴令牌'); inp.focus(); return; }
+hideErr();
+hiddenInput.value = raw;
+setBusy(true);
+saveBtn.click();
+var started = Date.now();
+var timer = setInterval(function () {
+if (isAdmin()) { clearInterval(timer); setBusy(false); closeModal(); return; }
+if (Date.now() - started > 4200) {
+clearInterval(timer); setBusy(false); showErr('令牌无效或网络异常，请重试');
+}
+}, 200);
+}
+function init() {
+setupAdminButton();
+buildUI();
+document.documentElement.setAttribute('data-af-admin', '3');
+}
+if (document.readyState === 'loading') {
+document.addEventListener('DOMContentLoaded', init, { once: true });
+} else { init(); }
+setTimeout(init, 600);
+window.AF_ADMIN_PATCH = { version: 3, open: decorate };
+})(window, document);
+</script>
 </body>
 </html>
