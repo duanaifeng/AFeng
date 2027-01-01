@@ -577,7 +577,7 @@ select.form-input{
 .popup-row{padding:10px;border-radius:var(--r-2);background:var(--surface-track);border:1px solid var(--line);margin-bottom:8px}
 .form-actions{display:flex;gap:10px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
 .btn{
-  flex:1;height:var(--h-lg);padding:0 16px;border-radius:var(--r-2);
+  flex:0 0 auto;height:var(--h-lg);padding:0 16px;border-radius:var(--r-2);
   border:1px solid var(--hairline);background:var(--surface-chip);color:var(--txt);
   font-size:13.5px;font-weight:800;text-align:center;text-decoration:none;
   display:inline-flex;align-items:center;justify-content:center;gap:8px;
@@ -591,6 +591,8 @@ select.form-input{
 .btn.primary.is-danger{background:linear-gradient(135deg,var(--danger),#ff8f6b);box-shadow:0 8px 20px -10px rgba(229,72,77,.5),inset 0 1px 0 rgba(255,255,255,.24)}
 html.dark .btn.primary.is-danger{background:linear-gradient(135deg,#e5484d,#ff9d7a)}
 .btn:disabled{opacity:.55;pointer-events:none}
+.form-actions>.btn,
+.confirm-actions>.btn{flex:1 1 0;min-width:0}
 .confirm-message{font-size:13.5px;line-height:1.8;color:var(--txt-2);overflow-wrap:anywhere}
 .confirm-actions{display:flex;gap:10px;margin-top:18px}
 
@@ -686,7 +688,8 @@ body.editing .back-top{display:none}
   color:var(--danger);font-size:12px;line-height:1.6
 }
 #ghModal .auth-err.show{display:block}
-#ghModal .auth-submit{width:100%;height:48px;font-size:15px;margin-top:2px}
+#ghModal .auth-input{height:var(--h-lg)}
+#ghModal .auth-submit{flex:0 0 auto;width:100%;height:var(--h-lg);font-size:14.5px;margin-top:2px}
 /* 手机上也保持居中卡片，不做底部抽屉 */
 @media (max-width:599px){
   #ghModal{align-items:center;padding:20px 16px}
