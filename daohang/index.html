@@ -1545,6 +1545,22 @@ html.perf-lite *{transition-duration:90ms!important}
 </head>
 
 <body>
+<script>
+window.addEventListener('error', function (e) {
+  var box = document.getElementById('afError');
+  if (!box) {
+    box = document.createElement('pre');
+    box.id = 'afError';
+    box.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;z-index:99999;'
+      + 'max-height:46vh;overflow:auto;margin:0;padding:10px 12px;border-radius:10px;'
+      + 'background:#1b1d22;color:#ff9b9b;font:12px/1.55 ui-monospace,monospace;white-space:pre-wrap';
+    document.body.appendChild(box);
+  }
+  var stage = document.documentElement.getAttribute('data-stage') || 'unknown';
+  box.textContent += '[stage=' + stage + '] ' + (e.message || 'error')
+    + '\n  ' + (e.filename || '').split('/').pop() + ':' + (e.lineno || 0) + ':' + (e.colno || 0) + '\n';
+});
+</script>
 
 <a class="skip-link" href="#main">跳到主要内容</a>
 
@@ -4635,49 +4651,60 @@ window.App = App;
 window.__AF_NAV__ = { version: CFG.VERSION, data: DataService, mode: Mode };
 
 function boot() {
-  Theme.init();
-
-  Renderer.init();
-  Renderer.showSkeleton();
-
-  PageState.init();
-  Toast.init();
-  Confirm.init();
-  Sheet.init();
-  Forms.bind();
-  Admin.init();
-  Mode.init();
-  Engine.init();
-  BackTop.init();
-
-  bindEvents();
-  Cards.init();
-
-  var footerVer = document.getElementById('footerVer');
-  if (footerVer) footerVer.textContent = 'v' + CFG.VERSION;
-
-  DataService.load().then(function () {
-    Renderer.render();
-    Clock.start();
-    Clock.tick();
-
-    document.addEventListener('visibilitychange', function () {
-      if (document.hidden) Clock.stop();
-      else Clock.start();
-    });
-    window.addEventListener('pagehide', function () { Clock.stop(); });
-    window.addEventListener('pageshow', function () { Clock.start(); });
-
-    setTimeout(openSharedItem, 80);
-
-    if (DataService.source === 'fallback') {
-      Toast.show('数据读取失败，已显示占位', { duration: 2600 });
+  function run(name, fn) {
+    document.documentElement.setAttribute('data-stage', name);
+    try { fn(); }
+    catch (err) {
+      console.error('[boot] ' + name, err);
+      (window.__bootErrors = window.__bootErrors || []).push(name + ': ' + (err && err.message));
     }
-  }).catch(function () {
-    DataService.data = Schema.data(CFG.FALLBACK);
-    DataService.source = 'fallback';
-    Renderer.render();
-    Toast.show('数据读取失败', { duration: 2600 });
+  }
+
+  run('theme', function () { Theme.init(); });
+  run('renderer', function () { Renderer.init(); });
+  run('skeleton', function () { Renderer.showSkeleton(); });
+  run('pagestate', function () { PageState.init(); });
+  run('toast', function () { Toast.init(); });
+  run('confirm', function () { Confirm.init(); });
+  run('sheet', function () { Sheet.init(); });
+  run('forms', function () { Forms.bind(); });
+  run('admin', function () { Admin.init(); });
+  run('mode', function () { Mode.init(); });
+  run('engine', function () { Engine.init(); });
+  run('backtop', function () { BackTop.init(); });
+  run('events', function () { bindEvents(); });
+  run('cards', function () { Cards.init(); });
+
+  run('version', function () {
+    var ver = document.getElementById('footerVer');
+    if (ver) ver.textContent = 'v' + CFG.VERSION;
+  });
+
+  run('load', function () {
+    DataService.load().then(function () {
+      run('render', function () { Renderer.render(); });
+      run('clock', function () { Clock.start(); Clock.tick(); });
+
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden) Clock.stop();
+        else Clock.start();
+      });
+      window.addEventListener('pagehide', function () { Clock.stop(); });
+      window.addEventListener('pageshow', function () { Clock.start(); });
+
+      setTimeout(function () { run('deeplink', openSharedItem); }, 80);
+
+      if (DataService.source === 'fallback') {
+        Toast.show('数据读取失败，已显示占位', { duration: 2600 });
+      }
+    }).catch(function (err) {
+      console.error('[boot] load rejected', err);
+      DataService.data = Schema.data(CFG.FALLBACK);
+      DataService.source = 'fallback';
+      run('render', function () { Renderer.render(); });
+      run('clock', function () { Clock.start(); Clock.tick(); });
+      Toast.show('数据读取失败：' + (err && err.message ? err.message : '未知错误'), { duration: 3000 });
+    });
   });
 }
 
@@ -4691,3 +4718,4 @@ if (document.readyState === 'loading') {
 </script>
 </body>
 </html>
+
