@@ -657,38 +657,46 @@ body.editing .back-top{display:none}
 .toast-action:hover{filter:brightness(1.08)}
 
 /* ---------------------------------------------------------------- 21 管理员登录 */
-#ghModal .modal-box{max-width:400px}
-.auth-head{text-align:center;margin-bottom:18px}
-.auth-logo{
-  width:52px;height:52px;margin:0 auto 12px;display:grid;place-items:center;
-  border-radius:var(--r-3);background:var(--accent-soft);color:var(--accent);
-  border:1px solid var(--accent-ring);box-shadow:inset 0 1px 0 rgba(255,255,255,.5)
+/* ---------------------------------------------------------------- 21 管理员登录 */
+#ghModal .modal-box{max-width:372px}
+#ghModal .auth-form{display:flex;flex-direction:column;gap:14px}
+#ghModal .auth-field{display:flex;flex-direction:column;gap:7px}
+#ghModal .auth-field label{font-size:12px;font-weight:800;color:var(--txt-2);letter-spacing:0}
+#ghModal .auth-input{
+  width:100%;height:48px;padding:0 14px;border-radius:var(--r-2);
+  background:var(--surface-control);border:1px solid var(--line);
+  color:var(--txt);font-family:inherit;font-size:15px;line-height:1;
+  outline:none;-webkit-appearance:none;appearance:none;
+  transition:border-color var(--t-mid) var(--ease),box-shadow var(--t-mid) var(--ease),background var(--t-mid) var(--ease)
 }
-.auth-logo svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.auth-head p{font-size:11.5px;line-height:1.7;color:var(--txt-3)}
-.auth-field{margin-bottom:12px}
-.auth-field label{display:block;margin-bottom:6px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--txt-3)}
-.auth-key{position:relative}
-.auth-key .form-input{padding-right:46px;font-family:var(--mono);font-size:13px}
-.auth-eye{
+#ghModal .auth-input::placeholder{color:var(--txt-3);opacity:1}
+#ghModal .auth-input:focus{border-color:var(--accent);background:var(--surface-raised);box-shadow:var(--ring)}
+#ghModal .auth-key{position:relative}
+#ghModal .auth-key .auth-input{padding-right:48px}
+#ghModal .auth-eye{
   position:absolute;right:6px;top:50%;transform:translateY(-50%);
-  width:32px;height:32px;display:grid;place-items:center;border-radius:var(--r-1);
+  width:34px;height:34px;display:grid;place-items:center;border-radius:var(--r-1);
   color:var(--txt-3);transition:background var(--t-fast) var(--ease),color var(--t-fast) var(--ease)
 }
-.auth-eye:hover{background:var(--accent-soft);color:var(--accent)}
-.auth-eye svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.auth-remember{display:flex;align-items:center;gap:8px;margin:2px 0 14px;font-size:12px;color:var(--txt-2);cursor:pointer;user-select:none}
-.auth-remember input{width:16px;height:16px;flex:0 0 auto;accent-color:var(--accent)}
-.auth-err{
-  display:none;margin:0 0 12px;padding:9px 12px;border-radius:var(--r-1);
+#ghModal .auth-eye:hover{background:var(--accent-soft);color:var(--accent)}
+#ghModal .auth-eye svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ghModal .auth-err{
+  display:none;padding:9px 12px;border-radius:var(--r-1);
   background:var(--danger-soft);border:1px solid rgba(229,72,77,.22);
-  color:var(--danger);font-size:12px;line-height:1.65
+  color:var(--danger);font-size:12px;line-height:1.6
 }
-.auth-err.show{display:block}
-.auth-submit{width:100%;height:var(--h-lg);font-size:14px}
-.auth-foot{margin-top:12px;text-align:center;font-size:11px;line-height:1.7;color:var(--txt-3)}
-.auth-foot a{color:var(--accent);border-bottom:1px solid transparent}
-.auth-foot a:hover{border-bottom-color:var(--accent)}
+#ghModal .auth-err.show{display:block}
+#ghModal .auth-submit{width:100%;height:48px;font-size:15px;margin-top:2px}
+/* 手机上也保持居中卡片，不做底部抽屉 */
+@media (max-width:599px){
+  #ghModal{align-items:center;padding:20px 16px}
+  #ghModal .modal-box{
+    max-width:372px;max-height:calc(100dvh - 40px);
+    border-radius:var(--r-4);padding:22px 18px;
+    animation:modalIn var(--t-pop) var(--jelly)
+  }
+  #ghModal .modal-box::before{display:none}
+}
 
 /* ---------------------------------------------------------------- 22 响应式与打印 */
 @media (max-width:720px){body{background-attachment:scroll}}
@@ -917,25 +925,21 @@ html.perf-lite *{transition-duration:90ms!important}
       <h2 class="modal-title" id="authTitle">管理员登录</h2>
       <button class="modal-close" type="button" data-modal-close aria-label="关闭"><svg viewBox="0 0 24 24"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></svg></button>
     </div>
-    <div class="auth-head">
-      <span class="auth-logo"><svg viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12.4l2.1 2.1L15.4 10"/></svg></span>
-      <p>凭据仅保存在本机浏览器，不会上传至任何服务器</p>
-    </div>
-    <div class="auth-field">
-      <label for="authUser">账号</label>
-      <input id="authUser" class="form-input" type="text" autocomplete="username" placeholder="GitHub 用户名">
-    </div>
-    <div class="auth-field">
-      <label for="authKey">密钥</label>
-      <div class="auth-key">
-        <input id="authKey" class="form-input" type="password" autocomplete="current-password" placeholder="github_pat_ 或 ghp_ 开头">
-        <button class="auth-eye" id="authEye" type="button" aria-label="显示密钥"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+    <div class="auth-form">
+      <div class="auth-field">
+        <label for="authUser">用户名</label>
+        <input id="authUser" class="auth-input" type="text" placeholder="请输入用户名" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false">
       </div>
+      <div class="auth-field">
+        <label for="authKey">密码</label>
+        <div class="auth-key">
+          <input id="authKey" class="auth-input" type="password" placeholder="请输入密码" autocomplete="current-password">
+          <button class="auth-eye" id="authEye" type="button" aria-label="显示密码"><svg viewBox="0 0 24 24"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg></button>
+        </div>
+      </div>
+      <div class="auth-err" id="authErr"></div>
+      <button class="btn primary auth-submit" id="authSubmit" type="button">登录</button>
     </div>
-    <label class="auth-remember"><input id="authRemember" type="checkbox" checked> 在这台设备上保持登录</label>
-    <div class="auth-err" id="authErr"></div>
-    <button class="btn primary auth-submit" id="authSubmit" type="button">登录</button>
-    <p class="auth-foot">需要 fine-grained token，权限勾选 <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">Contents: Read and write →</a></p>
   </div>
 </div>
 
@@ -1447,76 +1451,80 @@ html.perf-lite *{transition-duration:90ms!important}
       return li;
     },
 
-    /* 每页 = 列数 × 3 行；翻页按钮用 data 属性委托，重渲染不会失联 */
+    /* 只负责遍历，具体分页交给独立函数——每个分类必须有自己的一套变量 */
     paging: function () {
       var secs = $$('.section[data-gi]');
-      for (var s = 0; s < secs.length; s++) {
-        var sec = secs[s];
-        var gi = parseInt(sec.dataset.gi, 10);
-        var list = sec.querySelector('.item-list');
-        if (!list) continue;
-        var old = sec.querySelector('.af-pager');
-        if (old) old.parentNode.removeChild(old);
+      for (var s = 0; s < secs.length; s++) Renderer.paginateSection(secs[s]);
+    },
 
-        var nodes = $$('.item', list).filter(function (n) { return !n.classList.contains('empty-item'); });
-        nodes.forEach(function (n) { n.classList.remove('af-hide'); });
+    paginateSection: function (sec) {
+      var gi = parseInt(sec.dataset.gi, 10);
+      var list = sec.querySelector('.item-list');
+      if (!list) return;
 
-        if (isEditing() || !nodes.length) { sec.classList.remove('af-paged', 'af-has-open'); continue; }
+      var old = sec.querySelector('.af-pager');
+      if (old && old.parentNode) old.parentNode.removeChild(old);
 
-        sec.classList.add('af-paged');
-        var per = COLS * 3;
-        var pages = Math.ceil(nodes.length / per);
-        if (pages <= 1) continue;
+      var nodes = $$('.item', list).filter(function (n) { return !n.classList.contains('empty-item'); });
+      nodes.forEach(function (n) { n.classList.remove('af-hide'); });
 
-        var key = 'g' + gi + '@' + per;
-        var cur = Math.min(pages - 1, Math.max(0, parseInt(pageState[key] || 0, 10) || 0));
+      if (isEditing() || !nodes.length) { sec.classList.remove('af-paged', 'af-has-open'); return; }
+
+      sec.classList.add('af-paged');
+      var per = COLS * 3;
+      var pages = Math.ceil(nodes.length / per);
+      if (pages <= 1) return;
+
+      var key = 'g' + gi + '@' + per;
+      var cur = Math.min(pages - 1, Math.max(0, parseInt(pageState[key] || 0, 10) || 0));
+      pageState[key] = cur;
+
+      var wrap = el('div', 'af-pager');
+      wrap.setAttribute('data-pager', key);
+
+      var prev = el('button', 'af-pager-arrow', '‹');
+      prev.type = 'button';
+      prev.dataset.page = 'prev';
+      prev.setAttribute('aria-label', '上一页');
+
+      var next = el('button', 'af-pager-arrow', '›');
+      next.type = 'button';
+      next.dataset.page = 'next';
+      next.setAttribute('aria-label', '下一页');
+
+      var dots = [];
+
+      function show(p) {
+        cur = Math.min(pages - 1, Math.max(0, p));
         pageState[key] = cur;
-
-        var wrap = el('div', 'af-pager');
-        wrap.setAttribute('data-pager', key);
-
-        var prev = el('button', 'af-pager-arrow', '‹');
-        prev.type = 'button';
-        prev.dataset.page = 'prev';
-        prev.setAttribute('aria-label', '上一页');
-
-        var next = el('button', 'af-pager-arrow', '›');
-        next.type = 'button';
-        next.dataset.page = 'next';
-        next.setAttribute('aria-label', '下一页');
-
-        var dots = [];
-
-        function show(p) {
-          cur = Math.min(pages - 1, Math.max(0, p));
-          pageState[key] = cur;
-          savePage();
-          nodes.forEach(function (n, i) { n.classList.toggle('af-hide', Math.floor(i / per) !== cur); });
-          dots.forEach(function (d, i) { d.classList.toggle('on', i === cur); });
-          prev.disabled = cur <= 0;
-          next.disabled = cur >= pages - 1;
-          if (window.AF && AF.syncTop) requestAnimationFrame(AF.syncTop);
-        }
-
-        wrap._go = function (v) {
-          if (v === 'prev') show(cur - 1);
-          else if (v === 'next') show(cur + 1);
-          else show(parseInt(v, 10));
-        };
-
-        wrap.appendChild(prev);
-        for (var i = 0; i < pages; i++) {
-          var d = el('button', 'af-dot');
-          d.type = 'button';
-          d.dataset.page = String(i);
-          d.setAttribute('aria-label', '第 ' + (i + 1) + ' 页');
-          dots.push(d);
-          wrap.appendChild(d);
-        }
-        wrap.appendChild(next);
-        list.parentNode.insertBefore(wrap, list.nextSibling);
-        show(cur);
+        savePage();
+        nodes.forEach(function (n, i) { n.classList.toggle('af-hide', Math.floor(i / per) !== cur); });
+        dots.forEach(function (d, i) { d.classList.toggle('on', i === cur); });
+        prev.disabled = cur <= 0;
+        next.disabled = cur >= pages - 1;
+        if (window.AF && AF.syncTop) requestAnimationFrame(AF.syncTop);
       }
+
+      /* 翻页时收起上一个展开的卡片，避免展开面板停留在其它页 */
+      wrap._go = function (v) {
+        try { Card.collapse(); } catch (e) {}
+        if (v === 'prev') show(cur - 1);
+        else if (v === 'next') show(cur + 1);
+        else show(parseInt(v, 10));
+      };
+
+      wrap.appendChild(prev);
+      for (var i = 0; i < pages; i++) {
+        var d = el('button', 'af-dot');
+        d.type = 'button';
+        d.dataset.page = String(i);
+        d.setAttribute('aria-label', '第 ' + (i + 1) + ' 页');
+        dots.push(d);
+        wrap.appendChild(d);
+      }
+      wrap.appendChild(next);
+      list.parentNode.insertBefore(wrap, list.nextSibling);
+      show(cur);
     }
   };
 
@@ -1963,44 +1971,40 @@ html.perf-lite *{transition-duration:90ms!important}
       auth: function (cb) {
         var m = $('ghModal');
         if (!m) return;
-        var c = ghCfg() || {};
-        $('authUser').value = c.user || CFG.GH.USER;
+        $('authUser').value = '';
         $('authKey').value = '';
         $('authKey').type = 'password';
-        $('authRemember').checked = true;
         $('authErr').textContent = '';
         $('authErr').classList.remove('show');
-        $('authSubmit').disabled = false;
-        $('authSubmit').textContent = '登录';
+        var b = $('authSubmit');
+        b.disabled = false;
+        b.textContent = '登录';
         m._cb = cb || null;
-        Modal.open(m, { focus: '#authKey', onClose: function () { m._cb = null; } });
+        Modal.open(m, { focus: '#authUser', onClose: function () { m._cb = null; } });
       },
 
       submitAuth: function () {
-        var cfg = {
-          user: ($('authUser').value || '').trim() || CFG.GH.USER,
-          repo: CFG.GH.REPO,
-          branch: CFG.GH.BRANCH,
-          path: CFG.GH.PATH,
-          token: ($('authKey').value || '').trim()
-        };
+        var user = ($('authUser').value || '').trim();
+        var token = ($('authKey').value || '').trim();
         var btn = $('authSubmit'), err = $('authErr');
         function fail(msg) { err.textContent = msg; err.classList.add('show'); }
         function busy(on) { btn.disabled = !!on; btn.textContent = on ? '正在验证…' : '登录'; }
-        if (!cfg.token) { fail('请填写密钥'); $('authKey').focus(); return; }
+        if (!user) { fail('请输入用户名'); $('authUser').focus(); return; }
+        if (!token) { fail('请输入密码'); $('authKey').focus(); return; }
+        var cfg = { user: user, repo: CFG.GH.REPO, branch: CFG.GH.BRANCH, path: CFG.GH.PATH, token: token };
         err.textContent = '';
         err.classList.remove('show');
         busy(true);
         ghTest(cfg).then(function () {
-          if ($('authRemember').checked) { Store.jset(CFG.KEY.GH, cfg); ghMem = null; }
-          else { ghMem = cfg; Store.del(CFG.KEY.GH); }
+          Store.jset(CFG.KEY.GH, cfg);
+          ghMem = null;
           Auth.persist();
           var m = $('ghModal'), cb = m ? m._cb : null;
           if (m) { m._cb = null; if (Modal.isShown(m)) Modal.close(m); }
           Toast.show('验证通过');
           if (cb) cb(); else Mode.enterAdmin();
         }).catch(function (e) {
-          fail(e.message || '连接失败，请检查密钥权限');
+          fail(e.message || '连接失败，请检查用户名与密码');
         }).then(function () { busy(false); });
       },
 
@@ -2621,17 +2625,24 @@ html.perf-lite *{transition-duration:90ms!important}
       });
     }
 
+    var authUser = $('authUser');
+    if (authUser) {
+      authUser.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') { e.preventDefault(); var k = $('authKey'); if (k) k.focus(); }
+      });
+    }
+
     var authEye = $('authEye');
     if (authEye) {
       authEye.addEventListener('click', function () {
         var k = $('authKey');
         if (!k) return;
         k.type = k.type === 'password' ? 'text' : 'password';
-        authEye.setAttribute('aria-label', k.type === 'password' ? '显示密钥' : '隐藏密钥');
+        authEye.setAttribute('aria-label', k.type === 'password' ? '显示密码' : '隐藏密码');
       });
     }
-
     $$('.form-tab').forEach(function (t) {
+
       t.addEventListener('click', function () {
         $$('.form-tab').forEach(function (b) { b.classList.toggle('active', b === t); });
         var multi = t.dataset.linkType === 'multi';
