@@ -4170,22 +4170,21 @@ html.perf-lite *{transition-duration:90ms!important}
 </script>
 <script id="afPager">
 /* ============================================================================
- * 分类网格分页 · v5（单块自包含）
+ * 分类网格分页 · v6（单块自包含）
  *   ✔ 手机 2×3 / 平板 3×3 / 电脑 4×3，全局网格 + 超页翻页
- *   ✔ 编辑模式完全不干预
- *   ✔ 读不到数据时 → 独立占位板块（固定 SVG 图标 + 虚线占位格 + 重试）
+ *   ✔ 读不到数据 → 独立占位板块（固定 SVG 图标）
+ *   ✔ 分享按钮从展示卡片移除，挪进编辑模式的操作条（含 ?item= 深链接分享）
  * ========================================================================== */
 (function (window, document) {
   'use strict';
-  if (window.AF_PAGER && window.AF_PAGER.version >= 5) return;
+  if (window.AF_PAGER && window.AF_PAGER.version >= 6) return;
 
   var API = window.__AF_NAV__ || null;
 
-  /* ===== 唯一需要改的地方：三档排版 ===== */
   var LAYOUT = [
-    { min: 0,     max: 639,    cols: 2, rows: 3 },  /* 手机 */
-    { min: 640,   max: 1023,   cols: 3, rows: 3 },  /* 平板 */
-    { min: 1024,  max: 999999, cols: 4, rows: 3 }   /* 电脑 */
+    { min: 0,     max: 639,    cols: 2, rows: 3 },
+    { min: 640,   max: 1023,   cols: 3, rows: 3 },
+    { min: 1024,  max: 999999, cols: 4, rows: 3 }
   ];
 
   var CFG = {
@@ -4223,8 +4222,6 @@ body:not(.editing) .section.af-paged .item .item-desc{
   display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;
   overflow:hidden
 }
-body:not(.editing) .section.af-paged .item .item-share{width:26px;height:26px;flex:0 0 auto}
-body:not(.editing) .section.af-paged .item .item-share-ico{width:12px;height:12px}
 
 /* ---- 平板 ---- */
 @media (min-width:640px){
@@ -4234,8 +4231,6 @@ body:not(.editing) .section.af-paged .item .item-share-ico{width:12px;height:12p
   body:not(.editing) .section.af-paged .item .item-icon{width:38px;height:38px;font-size:16px}
   body:not(.editing) .section.af-paged .item .item-title{font-size:13.5px}
   body:not(.editing) .section.af-paged .item .item-desc{font-size:11.5px}
-  body:not(.editing) .section.af-paged .item .item-share{width:28px;height:28px}
-  body:not(.editing) .section.af-paged .item .item-share-ico{width:13px;height:13px}
 }
 
 /* ---- 电脑 ---- */
@@ -4247,8 +4242,15 @@ body:not(.editing) .section.af-paged .item .item-share-ico{width:12px;height:12p
   body:not(.editing) .section.af-paged .item .item-title{font-size:14px}
   body:not(.editing) .section.af-paged .item .item-tag{display:inline-block}
   body:not(.editing) .section.af-paged .item .item-desc{font-size:12px;-webkit-line-clamp:2}
-  body:not(.editing) .section.af-paged .item .item-share{width:30px;height:30px}
-  body:not(.editing) .section.af-paged .item .item-share-ico{width:14px;height:14px}
+}
+
+/* ---- 分享按钮：只在编辑模式的操作条里显示 ---- */
+body.editing .item-actions .item-share{
+  width:36px;height:36px;
+  margin-left:0;
+  align-self:center;
+  display:inline-flex;
+  flex:0 0 auto
 }
 
 /* ---- 翻页控件 ---- */
@@ -4317,7 +4319,6 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   fill:none;stroke:currentColor;stroke-width:1.85;
   stroke-linecap:round;stroke-linejoin:round
 }
-
 .af-ph-title{
   font-size:16px;font-weight:800;letter-spacing:-.012em;
   color:var(--txt);margin-bottom:7px
@@ -4327,16 +4328,14 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   max-width:340px;margin:0 auto
 }
 .af-ph-desc b{color:var(--txt-2);font-weight:700}
-
 .af-ph-grid{
   display:grid;
   grid-template-columns:repeat(var(--af-cols, 2), minmax(0, 1fr));
   gap:9px;
-  margin:22px 0 22px
+  margin:22px 0
 }
 @media (min-width:640px){ .af-ph-grid{gap:11px} }
 @media (min-width:1024px){ .af-ph-grid{gap:12px} }
-
 .af-ph-cell{
   height:52px;
   border-radius:var(--r-2);
@@ -4345,9 +4344,7 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   opacity:.6
 }
 @media (min-width:1024px){ .af-ph-cell{height:60px} }
-
 .af-ph-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
-
 .af-ph-btn{
   display:inline-flex;align-items:center;justify-content:center;gap:6px;
   min-height:40px;padding:0 18px;
@@ -4408,6 +4405,11 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
     return document.body.classList.contains('editing');
   }
 
+  function liveData() {
+    if (API && API.data && Array.isArray(API.data.data)) return API.data.data;
+    return null;
+  }
+
   function layout() {
     var w = window.innerWidth || document.documentElement.clientWidth || 0;
     for (var i = 0; i < LAYOUT.length; i++) {
@@ -4421,7 +4423,7 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   }
 
   function sectionName(sec, gi) {
-    var data = (API && API.data && API.data.data) || null;
+    var data = liveData();
     if (data && data[gi] && data[gi].category) return String(data[gi].category);
     var h2 = sec.querySelector('.section-title');
     if (h2) return h2.textContent.replace(/\s+/g, ' ').trim();
@@ -4432,8 +4434,102 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
     return v < min ? min : (v > max ? max : v);
   }
 
-  /* ======================= 4. 占位板块 ======================= */
-  /* 固定线稿图标：wifi 断开（不依赖 emoji，跨设备一致） */
+  function resolveItem(itemEl) {
+    var data = liveData();
+    if (!data) return null;
+    var gi = parseInt(itemEl.dataset.gi, 10);
+    var ii = parseInt(itemEl.dataset.ii, 10);
+    var group = data[gi];
+    if (!group || !group.items || !group.items[ii]) return null;
+    return { gi: gi, ii: ii, group: group, item: group.items[ii] };
+  }
+
+  /* ======================= 4. 分享 ======================= */
+  function shareLink(item) {
+    var id = item.id || item.name || '';
+    return location.origin + location.pathname + '?item=' + encodeURIComponent(id);
+  }
+
+  function copyText(text) {
+    function fallback() {
+      try {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0;pointer-events:none';
+        document.body.appendChild(ta);
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        var ok = document.execCommand('copy');
+        document.body.removeChild(ta);
+        return ok;
+      } catch (e) { return false; }
+    }
+
+    return new Promise(function (done) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { done(true); },
+          function () { done(fallback()); });
+      } else {
+        done(fallback());
+      }
+    });
+  }
+
+  function flashShare(btn, ok) {
+    if (!btn) return;
+    btn.classList.toggle('copied', !!ok);
+    setTimeout(function () { btn.classList.remove('copied'); }, 1200);
+  }
+
+  function doShare(btn, itemEl) {
+    var ctx = resolveItem(itemEl);
+    if (!ctx) return;
+    var url = shareLink(ctx.item);
+    var name = ctx.item.name || '';
+
+    var coarse = false;
+    try { coarse = window.matchMedia('(pointer: coarse)').matches; } catch (e) {}
+
+    if (coarse && navigator.share) {
+      navigator.share({ title: name, url: url }).catch(function () {});
+      return;
+    }
+
+    copyText(url).then(function (ok) { flashShare(btn, ok); });
+  }
+
+  /* 把 .item-share 挪进编辑操作条；展示模式下操作条本身是 display:none，所以自动隐藏 */
+  function syncShare() {
+    var items = document.querySelectorAll('.item[data-gi]');
+    for (var i = 0; i < items.length; i++) {
+      var el = items[i];
+      if (el.classList.contains('placeholder')) continue;
+
+      var share = el.querySelector('.item-share');
+      var acts = el.querySelector('.item-actions');
+      if (!share || !acts) continue;
+
+      /* 插到删除键之前 */
+      var delBtn = acts.lastElementChild;
+      if (delBtn && delBtn !== share && share.nextSibling !== delBtn) {
+        acts.insertBefore(share, delBtn);
+      } else if (!delBtn) {
+        acts.appendChild(share);
+      }
+
+      if (share.dataset.afShare === '1') continue;
+      share.dataset.afShare = '1';
+      share.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var item = this.closest('.item[data-gi]');
+        if (item) doShare(this, item);
+      });
+    }
+  }
+
+  /* ======================= 5. 占位板块 ======================= */
   function svgOffline() {
     return '<svg viewBox="0 0 24 24" aria-hidden="true">'
       + '<path d="M4.4 9.4a11.4 11.4 0 0 1 15.2 0"/>'
@@ -4546,7 +4642,7 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
     statusEl = null;
   }
 
-  /* ======================= 5. 翻页控件 ======================= */
+  /* ======================= 6. 翻页控件 ======================= */
   function buildPager(pages, curRef, onChange) {
     var wrap = document.createElement('div');
     wrap.className = 'af-pager';
@@ -4608,7 +4704,7 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
     };
   }
 
-  /* ======================= 6. 左右滑动 ======================= */
+  /* ======================= 7. 滑动 ======================= */
   function attachSwipe(list, getCur, getPages, go) {
     if (list.dataset.afSwipe === '1') return;
     list.dataset.afSwipe = '1';
@@ -4647,7 +4743,7 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
     }, true);
   }
 
-  /* ======================= 7. 单个分类 ======================= */
+  /* ======================= 8. 单个分类 ======================= */
   function paginateSection(sec, gi, perPage) {
     var list = sec.querySelector('.item-list');
     if (!list) return;
@@ -4705,8 +4801,10 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
     show(curRef.v);
   }
 
-  /* ======================= 8. 全量处理 ======================= */
+  /* ======================= 9. 全量处理 ======================= */
   function paginateAll() {
+    syncShare();                       /* 两种模式都要先把分享归位 */
+
     if (isEditing()) { cleanup(); return; }
 
     var lay = layout();
@@ -4743,7 +4841,7 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
     }
   }
 
-  /* ======================= 9. 监听 ======================= */
+  /* ======================= 10. 监听 ======================= */
   var schedule = debounce(paginateAll, CFG.REBUILD);
 
   var onResize = debounce(function () {
@@ -4769,15 +4867,14 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
       var now = isEditing();
       if (now === lastEditing) return;
       lastEditing = now;
-      if (now) cleanup();
-      else schedule();
+      schedule();
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
 
     window.addEventListener('resize', onResize, { passive: true });
     window.addEventListener('orientationchange', onResize, { passive: true });
   }
 
-  /* ======================= 10. 启动 ======================= */
+  /* ======================= 11. 启动 ======================= */
   function init() {
     lastEditing = isEditing();
     var lay = layout();
@@ -4785,7 +4882,7 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
     document.documentElement.style.setProperty('--af-cols', String(lay.cols));
     watch();
     schedule();
-    document.documentElement.setAttribute('data-af-paged', '5');
+    document.documentElement.setAttribute('data-af-paged', '6');
   }
 
   if (document.readyState === 'loading') {
@@ -4795,10 +4892,11 @@ html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   }
 
   window.AF_PAGER = {
-    version: 5,
+    version: 6,
     refresh: paginateAll,
     layout: layout,
-    isBroken: isBroken
+    isBroken: isBroken,
+    shareLink: shareLink
   };
 })(window, document);
 </script>
