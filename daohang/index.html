@@ -4170,45 +4170,52 @@ html.perf-lite *{transition-duration:90ms!important}
 </script>
 <script id="afPager">
 /* ============================================================================
- * 分类 6 格分页 · v1（单块自包含，样式自动注入）
- *   显示模式：每个分类 2 列 × 3 排 = 最多 6 格，第 7 条起自动翻页
- *   翻页控件：‹ › + 小横点，可点可左右滑
- *   记忆页码：刷新 / 重渲染后回到原来那页
- *   编辑模式：完全不干预，保持原来的竖列表 + 上下移
- * 位置：index.html 中 </body> 上一行
+ * 分类网格分页 · v5（单块自包含）
+ *   ✔ 手机 2×3 / 平板 3×3 / 电脑 4×3，全局网格 + 超页翻页
+ *   ✔ 编辑模式完全不干预
+ *   ✔ 读不到数据时 → 独立占位板块（固定 SVG 图标 + 虚线占位格 + 重试）
  * ========================================================================== */
 (function (window, document) {
   'use strict';
-  if (window.AF_PAGER) return;
+  if (window.AF_PAGER && window.AF_PAGER.version >= 5) return;
 
   var API = window.__AF_NAV__ || null;
 
+  /* ===== 唯一需要改的地方：三档排版 ===== */
+  var LAYOUT = [
+    { min: 0,     max: 639,    cols: 2, rows: 3 },  /* 手机 */
+    { min: 640,   max: 1023,   cols: 3, rows: 3 },  /* 平板 */
+    { min: 1024,  max: 999999, cols: 4, rows: 3 }   /* 电脑 */
+  ];
+
   var CFG = {
-    PER_PAGE: 6,          /* 每页格数：2 列 × 3 排 */
     KEY: '__af_page_state__',
     REBUILD: 60,
-    SWIPE_MIN: 48
+    SWIPE_MIN: 48,
+    RESIZE: 180
   };
 
   var pageState = readState();
   var lastEditing = null;
+  var curLayout = null;
+  var statusEl = null;
+  var hiddenSecs = [];
+  var mutating = false;
 
-  /* ======================= 1. 样式（自动注入） ======================= */
+  /* ======================= 1. 样式 ======================= */
   var CSS = `
-/* ---- 6 格网格：只在非编辑模式的 .af-paged 分类上生效 ---- */
+/* ---- 网格 ---- */
 body:not(.editing) .section.af-paged .item-list{
-  grid-template-columns:repeat(2, minmax(0, 1fr));
+  grid-template-columns:repeat(var(--af-cols, 2), minmax(0, 1fr));
   grid-auto-rows:1fr;
   gap:9px;
 }
 body:not(.editing) .section.af-paged .item-list > .item.af-hide{display:none}
 
-/* ---- 卡片压缩到窄格 ---- */
+/* ---- 手机 ---- */
 body:not(.editing) .section.af-paged .item{padding:10px;gap:8px}
 body:not(.editing) .section.af-paged .item .item-hit{gap:9px}
-body:not(.editing) .section.af-paged .item .item-icon{
-  width:34px;height:34px;font-size:15px;flex:0 0 auto
-}
+body:not(.editing) .section.af-paged .item .item-icon{width:34px;height:34px;font-size:15px;flex:0 0 auto}
 body:not(.editing) .section.af-paged .item .item-title{font-size:13px;line-height:1.35}
 body:not(.editing) .section.af-paged .item .item-tag{display:none}
 body:not(.editing) .section.af-paged .item .item-desc{
@@ -4216,11 +4223,32 @@ body:not(.editing) .section.af-paged .item .item-desc{
   display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;
   overflow:hidden
 }
-body:not(.editing) .section.af-paged .item .item-share{
-  width:26px;height:26px;flex:0 0 auto
+body:not(.editing) .section.af-paged .item .item-share{width:26px;height:26px;flex:0 0 auto}
+body:not(.editing) .section.af-paged .item .item-share-ico{width:12px;height:12px}
+
+/* ---- 平板 ---- */
+@media (min-width:640px){
+  body:not(.editing) .section.af-paged .item-list{gap:11px}
+  body:not(.editing) .section.af-paged .item{padding:12px;gap:9px}
+  body:not(.editing) .section.af-paged .item .item-hit{gap:10px}
+  body:not(.editing) .section.af-paged .item .item-icon{width:38px;height:38px;font-size:16px}
+  body:not(.editing) .section.af-paged .item .item-title{font-size:13.5px}
+  body:not(.editing) .section.af-paged .item .item-desc{font-size:11.5px}
+  body:not(.editing) .section.af-paged .item .item-share{width:28px;height:28px}
+  body:not(.editing) .section.af-paged .item .item-share-ico{width:13px;height:13px}
 }
-body:not(.editing) .section.af-paged .item .item-share-ico{
-  width:12px;height:12px
+
+/* ---- 电脑 ---- */
+@media (min-width:1024px){
+  body:not(.editing) .section.af-paged .item-list{gap:12px}
+  body:not(.editing) .section.af-paged .item{padding:13px 14px;gap:11px}
+  body:not(.editing) .section.af-paged .item .item-hit{gap:11px}
+  body:not(.editing) .section.af-paged .item .item-icon{width:42px;height:42px;font-size:17px}
+  body:not(.editing) .section.af-paged .item .item-title{font-size:14px}
+  body:not(.editing) .section.af-paged .item .item-tag{display:inline-block}
+  body:not(.editing) .section.af-paged .item .item-desc{font-size:12px;-webkit-line-clamp:2}
+  body:not(.editing) .section.af-paged .item .item-share{width:30px;height:30px}
+  body:not(.editing) .section.af-paged .item .item-share-ico{width:14px;height:14px}
 }
 
 /* ---- 翻页控件 ---- */
@@ -4242,7 +4270,6 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
 .af-pager-arrow:hover{color:var(--accent);border-color:var(--accent-ring)}
 .af-pager-arrow:active{transform:scale(.9)}
 .af-pager-arrow[disabled]{opacity:.28;pointer-events:none}
-
 .af-dot{
   position:relative;
   width:7px;height:7px;padding:0;border:0;
@@ -4253,20 +4280,109 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
 }
 .af-dot::after{content:"";position:absolute;inset:-12px -7px;border-radius:99px}
 .af-dot.on{width:20px;opacity:1;background:var(--accent)}
+@media (min-width:640px){
+  .af-pager-arrow{width:30px;height:30px;font-size:16px}
+}
+
+/* ---- 独立占位板块 ---- */
+.af-ph{
+  margin:16px 0 6px;
+  padding:clamp(26px, 5vw, 34px) clamp(18px, 4vw, 26px);
+  border-radius:var(--r-4);
+  border:1px solid var(--line);
+  background:var(--surface-card);
+  box-shadow:var(--elv-1);
+  text-align:center;
+  -webkit-backdrop-filter:blur(var(--blur-m)) saturate(var(--sat-m));
+  backdrop-filter:blur(var(--blur-m)) saturate(var(--sat-m));
+  animation:afPhIn .38s var(--ease)
+}
+html.perf-lite .af-ph{
+  -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--fallback-solid)
+}
+@keyframes afPhIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+.af-ph-ico{
+  width:58px;height:58px;margin:0 auto 15px;
+  display:grid;place-items:center;
+  border-radius:var(--r-4);
+  color:var(--accent);
+  background:var(--accent-soft);
+  border:1px solid var(--accent-ring);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.55)
+}
+html.dark .af-ph-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.af-ph-ico svg{
+  width:29px;height:29px;
+  fill:none;stroke:currentColor;stroke-width:1.85;
+  stroke-linecap:round;stroke-linejoin:round
+}
+
+.af-ph-title{
+  font-size:16px;font-weight:800;letter-spacing:-.012em;
+  color:var(--txt);margin-bottom:7px
+}
+.af-ph-desc{
+  font-size:12.8px;line-height:1.8;color:var(--txt-3);
+  max-width:340px;margin:0 auto
+}
+.af-ph-desc b{color:var(--txt-2);font-weight:700}
+
+.af-ph-grid{
+  display:grid;
+  grid-template-columns:repeat(var(--af-cols, 2), minmax(0, 1fr));
+  gap:9px;
+  margin:22px 0 22px
+}
+@media (min-width:640px){ .af-ph-grid{gap:11px} }
+@media (min-width:1024px){ .af-ph-grid{gap:12px} }
+
+.af-ph-cell{
+  height:52px;
+  border-radius:var(--r-2);
+  border:1px dashed var(--line-2);
+  background:var(--surface-track);
+  opacity:.6
+}
+@media (min-width:1024px){ .af-ph-cell{height:60px} }
+
+.af-ph-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+.af-ph-btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  min-height:40px;padding:0 18px;
+  border-radius:var(--r-pill);
+  border:1px solid var(--hairline);
+  background:var(--surface-chip);
+  color:var(--txt);
+  font-family:inherit;font-size:12.5px;font-weight:800;
+  text-decoration:none;cursor:pointer;
+  box-shadow:var(--elv-1);
+  transition:background .18s var(--ease),color .18s var(--ease),
+             border-color .18s var(--ease),transform .32s var(--jelly)
+}
+.af-ph-btn:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-ring)}
+.af-ph-btn:active{transform:scale(.95)}
+.af-ph-btn.primary{
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;border-color:transparent;
+  box-shadow:0 10px 24px -14px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.24)
+}
+.af-ph-btn.primary:hover{color:#fff;filter:brightness(1.05)}
 
 @media (prefers-reduced-motion: reduce){
-  .af-dot,.af-pager-arrow{transition:none}
+  .af-dot,.af-pager-arrow,.af-ph,.af-ph-btn{transition:none;animation:none}
 }
 `;
 
-  if (!document.getElementById('afPagerCss')) {
-    var st = document.createElement('style');
-    st.id = 'afPagerCss';
-    st.textContent = CSS;
-    document.head.appendChild(st);
-  }
+  var oldStyle = document.getElementById('afPagerCss');
+  if (oldStyle && oldStyle.parentNode) oldStyle.parentNode.removeChild(oldStyle);
+  var st = document.createElement('style');
+  st.id = 'afPagerCss';
+  st.textContent = CSS;
+  document.head.appendChild(st);
 
-  /* ======================= 2. 状态存取 ======================= */
+  /* ======================= 2. 状态 ======================= */
   function readState() {
     try {
       var raw = localStorage.getItem(CFG.KEY);
@@ -4292,6 +4408,18 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
     return document.body.classList.contains('editing');
   }
 
+  function layout() {
+    var w = window.innerWidth || document.documentElement.clientWidth || 0;
+    for (var i = 0; i < LAYOUT.length; i++) {
+      if (w >= LAYOUT[i].min && w <= LAYOUT[i].max) return LAYOUT[i];
+    }
+    return LAYOUT[0];
+  }
+
+  function perPageOf(lay) {
+    return Math.max(1, lay.cols * lay.rows);
+  }
+
   function sectionName(sec, gi) {
     var data = (API && API.data && API.data.data) || null;
     if (data && data[gi] && data[gi].category) return String(data[gi].category);
@@ -4304,7 +4432,121 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
     return v < min ? min : (v > max ? max : v);
   }
 
-  /* ======================= 4. 翻页控件 ======================= */
+  /* ======================= 4. 占位板块 ======================= */
+  /* 固定线稿图标：wifi 断开（不依赖 emoji，跨设备一致） */
+  function svgOffline() {
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">'
+      + '<path d="M4.4 9.4a11.4 11.4 0 0 1 15.2 0"/>'
+      + '<path d="M7.1 12.7a7.4 7.4 0 0 1 9.8 0"/>'
+      + '<path d="M9.8 16a3.4 3.4 0 0 1 4.4 0"/>'
+      + '<circle cx="12" cy="19" r=".95" fill="currentColor" stroke="none"/>'
+      + '<line x1="3.4" y1="3.4" x2="20.6" y2="20.6"/>'
+      + '</svg>';
+  }
+
+  function isBroken() {
+    if (API && API.data && API.data.source === 'fallback') return true;
+    var secs = document.querySelectorAll('.section[data-group]');
+    for (var i = 0; i < secs.length; i++) {
+      var t = secs[i].querySelector('.section-title');
+      var name = t ? t.textContent.replace(/\s+/g, '') : '';
+      if (name.indexOf('加载异常') >= 0) return true;
+    }
+    return false;
+  }
+
+  function hideBrokenSections() {
+    restoreBrokenSections();
+    var secs = document.querySelectorAll('.section[data-group]');
+    for (var i = 0; i < secs.length; i++) {
+      var t = secs[i].querySelector('.section-title');
+      var name = t ? t.textContent.replace(/\s+/g, '') : '';
+      if (name.indexOf('加载异常') < 0) continue;
+      secs[i].style.display = 'none';
+      hiddenSecs.push(secs[i]);
+    }
+  }
+
+  function restoreBrokenSections() {
+    for (var i = 0; i < hiddenSecs.length; i++) {
+      if (hiddenSecs[i]) hiddenSecs[i].style.display = '';
+    }
+    hiddenSecs = [];
+  }
+
+  function showStatus(lay) {
+    var app = document.getElementById('app');
+    if (!app) return;
+    if (statusEl && statusEl.parentNode === app) return;
+
+    mutating = true;
+
+    var cells = '';
+    var total = lay.cols * lay.rows;
+    for (var i = 0; i < total; i++) cells += '<div class="af-ph-cell"></div>';
+
+    statusEl = document.createElement('div');
+    statusEl.className = 'af-ph';
+    statusEl.setAttribute('role', 'status');
+
+    var ico = document.createElement('div');
+    ico.className = 'af-ph-ico';
+    ico.innerHTML = svgOffline();
+
+    var title = document.createElement('div');
+    title.className = 'af-ph-title';
+    title.textContent = '内容没加载出来';
+
+    var desc = document.createElement('div');
+    desc.className = 'af-ph-desc';
+    desc.innerHTML = '网络不太稳，或者 <b>data.json</b> 有点问题。'
+      + '<br>页面其它部分照常能用。';
+
+    var grid = document.createElement('div');
+    grid.className = 'af-ph-grid';
+    grid.innerHTML = cells;
+
+    var actions = document.createElement('div');
+    actions.className = 'af-ph-actions';
+
+    var retry = document.createElement('button');
+    retry.type = 'button';
+    retry.className = 'af-ph-btn primary';
+    retry.textContent = '重新加载';
+    retry.addEventListener('click', function () { location.reload(); });
+
+    var raw = document.createElement('a');
+    raw.className = 'af-ph-btn';
+    raw.href = './data.json';
+    raw.target = '_blank';
+    raw.rel = 'noopener noreferrer';
+    raw.textContent = '查看数据文件';
+
+    actions.appendChild(retry);
+    actions.appendChild(raw);
+
+    statusEl.appendChild(ico);
+    statusEl.appendChild(title);
+    statusEl.appendChild(desc);
+    statusEl.appendChild(grid);
+    statusEl.appendChild(actions);
+
+    app.insertBefore(statusEl, app.firstChild);
+
+    setTimeout(function () { mutating = false; }, 0);
+  }
+
+  function hideStatus() {
+    if (!statusEl) return;
+    if (statusEl.parentNode) {
+      mutating = true;
+      statusEl.parentNode.removeChild(statusEl);
+      setTimeout(function () { mutating = false; }, 0);
+    }
+    statusEl = null;
+  }
+
+  /* ======================= 5. 翻页控件 ======================= */
   function buildPager(pages, curRef, onChange) {
     var wrap = document.createElement('div');
     wrap.className = 'af-pager';
@@ -4366,7 +4608,7 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
     };
   }
 
-  /* ======================= 5. 左右滑动 ======================= */
+  /* ======================= 6. 左右滑动 ======================= */
   function attachSwipe(list, getCur, getPages, go) {
     if (list.dataset.afSwipe === '1') return;
     list.dataset.afSwipe = '1';
@@ -4397,7 +4639,6 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
 
     list.addEventListener('pointercancel', function () { tracking = false; }, { passive: true });
 
-    /* 滑动后吞掉尾随的卡片点击，避免“划一下就跳走” */
     list.addEventListener('click', function (e) {
       if (Date.now() < blockClick) {
         e.preventDefault();
@@ -4406,8 +4647,8 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
     }, true);
   }
 
-  /* ======================= 6. 单个分类分页 ======================= */
-  function paginateSection(sec, gi) {
+  /* ======================= 7. 单个分类 ======================= */
+  function paginateSection(sec, gi, perPage) {
     var list = sec.querySelector('.item-list');
     if (!list) return;
 
@@ -4423,15 +4664,17 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
       real.push(li);
     }
 
-    if (real.length <= CFG.PER_PAGE) {
+    if (!real.length) {
       sec.classList.remove('af-paged');
       return;
     }
 
     sec.classList.add('af-paged');
 
-    var name = sectionName(sec, gi);
-    var pages = Math.ceil(real.length / CFG.PER_PAGE);
+    var pages = Math.ceil(real.length / perPage);
+    if (pages <= 1) return;
+
+    var name = sectionName(sec, gi) + '@' + perPage;
     var start = parseInt(pageState[name] || 0, 10);
     if (isNaN(start)) start = 0;
 
@@ -4444,7 +4687,7 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
       saveState();
 
       for (var k = 0; k < real.length; k++) {
-        var onPage = Math.floor(k / CFG.PER_PAGE) === curRef.v;
+        var onPage = Math.floor(k / perPage) === curRef.v;
         real[k].classList.toggle('af-hide', !onPage);
       }
       pager.update(curRef.v);
@@ -4462,14 +4705,30 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
     show(curRef.v);
   }
 
-  /* ======================= 7. 全量处理 / 清理 ======================= */
+  /* ======================= 8. 全量处理 ======================= */
   function paginateAll() {
     if (isEditing()) { cleanup(); return; }
+
+    var lay = layout();
+    curLayout = lay;
+    document.documentElement.style.setProperty('--af-cols', String(lay.cols));
+
+    if (isBroken()) {
+      cleanup();
+      hideBrokenSections();
+      showStatus(lay);
+      return;
+    }
+
+    hideStatus();
+    restoreBrokenSections();
+
+    var perPage = perPageOf(lay);
     var secs = document.querySelectorAll('.section[data-group]');
     for (var i = 0; i < secs.length; i++) {
       var gi = parseInt(secs[i].dataset.group, 10);
       if (isNaN(gi)) gi = i;
-      paginateSection(secs[i], gi);
+      paginateSection(secs[i], gi, perPage);
     }
   }
 
@@ -4484,20 +4743,28 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
     }
   }
 
-  /* ======================= 8. 监听 ======================= */
+  /* ======================= 9. 监听 ======================= */
   var schedule = debounce(paginateAll, CFG.REBUILD);
+
+  var onResize = debounce(function () {
+    if (isEditing()) return;
+    var lay = layout();
+    if (!curLayout || lay.cols !== curLayout.cols || lay.rows !== curLayout.rows) {
+      paginateAll();
+    }
+  }, CFG.RESIZE);
 
   function watch() {
     if (!window.MutationObserver) return;
 
     var app = document.getElementById('app');
     if (app) {
-      /* 只监听 #app 的直属子节点变化：站内每次 render() 都会替换它们 */
-      new MutationObserver(function () { schedule(); })
-        .observe(app, { childList: true });
+      new MutationObserver(function () {
+        if (mutating) return;
+        schedule();
+      }).observe(app, { childList: true });
     }
 
-    /* 进 / 出编辑模式时切换 */
     new MutationObserver(function () {
       var now = isEditing();
       if (now === lastEditing) return;
@@ -4505,14 +4772,20 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
       if (now) cleanup();
       else schedule();
     }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    window.addEventListener('resize', onResize, { passive: true });
+    window.addEventListener('orientationchange', onResize, { passive: true });
   }
 
-  /* ======================= 9. 启动 ======================= */
+  /* ======================= 10. 启动 ======================= */
   function init() {
     lastEditing = isEditing();
+    var lay = layout();
+    curLayout = lay;
+    document.documentElement.style.setProperty('--af-cols', String(lay.cols));
     watch();
     schedule();
-    document.documentElement.setAttribute('data-af-paged', '1');
+    document.documentElement.setAttribute('data-af-paged', '5');
   }
 
   if (document.readyState === 'loading') {
@@ -4522,9 +4795,10 @@ body:not(.editing) .section.af-paged .item .item-share-ico{
   }
 
   window.AF_PAGER = {
-    version: 1,
+    version: 5,
     refresh: paginateAll,
-    perPage: CFG.PER_PAGE
+    layout: layout,
+    isBroken: isBroken
   };
 })(window, document);
 </script>
