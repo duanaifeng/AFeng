@@ -5439,25 +5439,24 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
 </script>
 <script id="afCard">
 /* ============================================================================
- * 卡片交互重做 · v1
+ * 卡片交互 · v2
  *   单击单链接  → 直接新标签打开
- *   单击多链接  → 就地展开（子链接整行按钮，点哪行走哪行）
+ *   单击多链接  → 就地展开（子链接整行按钮）
  *   长按 / 右键 / Alt+点击 → 就地展开看详情
- *   详情默认 3 行，可展开全文；同一时间只展开一张
- *   原站那个「检查协议」详情弹窗不再出现（任何路径打开都会被转成就地展开）
+ *   详情默认 3 行 + 展开全文；同一时间只展开一张
+ *   原站「检查协议」详情弹窗不再出现（任何路径打开都转成就地展开）
  *   编辑模式完全不动
  * ========================================================================== */
 (function (window, document) {
   'use strict';
-  if (window.AF_CARD) return;
+  if (window.AF_CARD && window.AF_CARD.version >= 2) return;
 
   var API = window.__AF_NAV__ || null;
 
   var CFG = {
     LONG_PRESS: 420,
     MOVE: 10,
-    SWALLOW: 700,
-    CLAMP: 3
+    SWALLOW: 700
   };
 
   var openLi = null;
@@ -5471,6 +5470,9 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
 .section.af-has-open .item-list{grid-auto-rows:auto !important}
 
 .item.af-open{grid-column:1 / -1;flex-wrap:wrap}
+
+/* 展开后短描述与详情重复，隐藏 */
+.item.af-open .item-desc{display:none}
 
 .af-exp{
   flex:0 0 100%;
@@ -5517,7 +5519,8 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
   padding:2px 0;
   font-size:11.5px;
   font-weight:800;
-  color:var(--accent)
+  color:var(--accent);
+  background:none;border:0;cursor:pointer
 }
 
 .af-exp-acts{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
@@ -5543,7 +5546,6 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
   box-shadow:0 8px 20px -14px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.24)
 }
 .af-exp-btn.primary:hover{color:#fff;filter:brightness(1.05)}
-.af-exp-btn.copied{background:var(--accent);color:#fff;border-color:transparent}
 
 .af-exp-rows{display:flex;flex-direction:column;gap:7px;margin-top:14px}
 .af-exp-row{
@@ -5567,7 +5569,8 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
 .af-exp-foot{display:flex;align-items:center;gap:14px;margin-top:12px}
 .af-exp-link{
   font-size:11.5px;font-weight:800;color:var(--txt-3);
-  padding:4px 0;background:none;border:0;cursor:pointer
+  padding:4px 0;background:none;border:0;cursor:pointer;
+  font-family:inherit
 }
 .af-exp-link:hover{color:var(--accent)}
 .af-exp-link.copied{color:var(--accent)}
@@ -5609,6 +5612,16 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
     var g = data[gi];
     if (!g || !g.items || !g.items[ii]) return null;
     return { gi: gi, ii: ii, group: g, item: g.items[ii] };
+  }
+
+  /* 取纯标题：剔除 .item-tag 里的标签文字 */
+  function titleOf(li) {
+    var t = li.querySelector('.item-title');
+    if (!t) return '';
+    var c = t.cloneNode(true);
+    var tag = c.querySelector('.item-tag');
+    if (tag && tag.parentNode) tag.parentNode.removeChild(tag);
+    return c.textContent.replace(/\s+/g, ' ').trim();
   }
 
   function hostOf(url) {
@@ -5679,6 +5692,10 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
     wrap.className = 'af-exp';
     wrap.setAttribute('role', 'region');
 
+    /* 关键：捕获阶段不能 stopPropagation（会挡死内部按钮），
+       改在面板自身的冒泡阶段拦，让按钮先跑完再阻断冒泡 */
+    wrap.addEventListener('click', function (e) { e.stopPropagation(); });
+
     /* 域名 */
     var firstUrl = item.url || (item.popup && item.popup[0] && item.popup[0].url) || '';
     var host = document.createElement('span');
@@ -5686,7 +5703,7 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
     host.textContent = firstUrl ? hostOf(firstUrl) : '暂无链接';
     wrap.appendChild(host);
 
-    /* 详情（3 行 + 展开全文） */
+    /* 详情：3 行 + 展开全文 */
     var detailText = String(item.detail || item.desc || '').trim();
     var detailEl = null;
     if (detailText) {
@@ -5696,20 +5713,26 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
       wrap.appendChild(detailEl);
     }
 
-    /* 操作区 */
     var hasPopup = !!(item.popup && item.popup.length);
 
     if (hasPopup) {
+      /* 多链接：整行按钮 */
       var rows = document.createElement('div');
       rows.className = 'af-exp-rows';
 
       for (var i = 0; i < item.popup.length; i++) {
         var p = item.popup[i] || {};
-        var a = document.createElement('a');
-        a.className = 'af-exp-row';
-        a.href = p.url || '#';
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
+        var hasUrl = !!String(p.url || '').trim();
+        var row = document.createElement(hasUrl ? 'a' : 'div');
+        row.className = 'af-exp-row';
+
+        if (hasUrl) {
+          row.href = p.url;
+          row.target = '_blank';
+          row.rel = 'noopener noreferrer';
+        } else {
+          row.style.cursor = 'default';
+        }
 
         var ico = document.createElement('span');
         ico.className = 'af-exp-row-ico';
@@ -5733,27 +5756,26 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
         ar.className = 'af-exp-row-arrow';
         ar.textContent = '›';
 
-        a.appendChild(ico);
-        a.appendChild(body);
-        a.appendChild(ar);
-        rows.appendChild(a);
+        row.appendChild(ico);
+        row.appendChild(body);
+        row.appendChild(ar);
+        rows.appendChild(row);
       }
 
       wrap.appendChild(rows);
-    } else {
+    } else if (String(item.url || '').trim()) {
+      /* 单链接：一个大按钮 */
       var acts = document.createElement('div');
       acts.className = 'af-exp-acts';
 
-      if (String(item.url || '').trim()) {
-        var open = document.createElement('a');
-        open.className = 'af-exp-btn primary';
-        open.href = item.url;
-        open.target = '_blank';
-        open.rel = 'noopener noreferrer';
-        open.textContent = '打开网站';
-        acts.appendChild(open);
-      }
+      var open = document.createElement('a');
+      open.className = 'af-exp-btn primary';
+      open.href = item.url;
+      open.target = '_blank';
+      open.rel = 'noopener noreferrer';
+      open.textContent = '打开网站';
 
+      acts.appendChild(open);
       wrap.appendChild(acts);
     }
 
@@ -5807,12 +5829,12 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
     li.appendChild(built.el);
     li.classList.add('af-open');
 
-    var sec = li.closest('.section');
+    var sec = li.closest ? li.closest('.section') : null;
     if (sec) sec.classList.add('af-has-open');
 
     openLi = li;
 
-    /* 判断详情是否被截断 */
+    /* 详情被截断才给「展开全文」 */
     if (built.detail) {
       requestAnimationFrame(function () {
         if (built.detail.scrollHeight <= built.detail.clientHeight + 4) return;
@@ -5844,7 +5866,7 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
     if (p && p.parentNode) p.parentNode.removeChild(p);
   }
 
-  /* ======================= 定位并展开（深链接 / 搜索跳转用） ======================= */
+  /* ======================= 定位并展开 ======================= */
   function perPage() {
     try {
       if (window.AF_PAGER && typeof window.AF_PAGER.layout === 'function') {
@@ -5891,10 +5913,7 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
     for (var i = 0; i < secs.length; i++) {
       var lis = secs[i].querySelectorAll('.item-list > .item[data-gi]');
       for (var k = 0; k < lis.length; k++) {
-        var t = lis[k].querySelector('.item-title');
-        if (!t) continue;
-        var label = t.textContent.replace(/\s+/g, ' ').trim();
-        if (label === name) return lis[k];
+        if (titleOf(lis[k]) === name) return lis[k];
       }
     }
     return null;
@@ -5908,11 +5927,8 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
     var t = e.target;
     if (!t || !t.closest) return;
 
-    /* 展开面板内部：只挡冒泡，不拦默认行为（链接照常打开） */
-    if (t.closest('.af-exp')) {
-      e.stopPropagation();
-      return;
-    }
+    /* 面板内部放行：交给面板自己的冒泡拦截 + 内部按钮 */
+    if (t.closest('.af-exp')) return;
 
     var li = t.closest('.item[data-gi]');
     if (!li || li.classList.contains('placeholder')) return;
@@ -6016,7 +6032,6 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
 
     var id = '';
     try { id = new URLSearchParams(location.search).get('item') || ''; } catch (e) {}
-
     if (!id) { deepDone = true; return; }
 
     var data = dataOf();
@@ -6058,7 +6073,6 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
     var app = document.getElementById('app');
     if (app) {
       new MutationObserver(function () {
-        /* 重渲染后旧节点已失效 */
         openLi = null;
         if (!deepDone) setTimeout(tryDeepLink, 200);
       }).observe(app, { childList: true });
@@ -6084,16 +6098,16 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
     app.addEventListener('click', onClickCapture, true);
     app.addEventListener('pointerdown', onPointerDown, { passive: true });
     app.addEventListener('pointermove', onPointerMove, { passive: true });
+    app.addEventListener('contextmenu', onContextMenu);
     window.addEventListener('pointerup', resetLong, { passive: true });
     window.addEventListener('pointercancel', resetLong, { passive: true });
-    app.addEventListener('contextmenu', onContextMenu);
 
     watch();
     hijackDetailModal();
     setTimeout(tryDeepLink, 500);
     setTimeout(tryDeepLink, 1200);
 
-    document.documentElement.setAttribute('data-af-card', '1');
+    document.documentElement.setAttribute('data-af-card', '2');
   }
 
   if (document.readyState === 'loading') {
@@ -6103,7 +6117,7 @@ window.AF_ADMIN_PATCH = { version: 3, open: decorate };
   }
 
   window.AF_CARD = {
-    version: 1,
+    version: 2,
     expand: expand,
     collapse: collapse,
     open: revealAndExpand
