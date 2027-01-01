@@ -6894,5 +6894,500 @@ html.dark .af-sheet-ico{box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
   window.AF_SHARE = { version: 1, open: open, close: close };
 })(window, document);
 </script>
+<script id="afSearch">
+/* ============================================================================
+ * 搜索框改造 · v3
+ *   01 关闭站内搜索
+ *   02 两行内嵌布局：上排输入，下排「引擎选择 + 搜索按钮」，全在同一个框里
+ *   03 框体加高；引擎面板绝对定位，不占布局
+ *   04 默认必应，选择记在本地
+ * ========================================================================== */
+(function (window, document) {
+  'use strict';
+  if (window.AF_SEARCH && window.AF_SEARCH.version >= 3) return;
+
+  var KEY = '__af_engine__';
+  var inited = false;
+
+  var ENGINES = [
+    { id: 'bing',   name: '必应',   short: 'B', color: '#00809d', url: 'https://www.bing.com/search?q=' },
+    { id: 'google', name: 'Google', short: 'G', color: '#4285f4', url: 'https://www.google.com/search?q=' },
+    { id: 'baidu',  name: '百度',   short: '百', color: '#2932e1', url: 'https://www.baidu.com/s?wd=' },
+    { id: 'sogou',  name: '搜狗',   short: '搜', color: '#ff6a00', url: 'https://www.sogou.com/web?query=' }
+  ];
+
+  var input = null, box = null, icon = null, panel = null, clearBtn = null;
+  var goBtn = null, engChip = null;
+  var engine = null;
+
+  /* ======================= 样式 ======================= */
+  var CSS = `
+/* 站内搜索彻底关掉 */
+#searchSuggest{display:none !important}
+
+/* ---------- 两行内嵌布局 ---------- */
+.search-box{
+  flex-wrap:wrap;
+  align-content:center;
+  padding:6px 0
+}
+.search-box .search-input{
+  height:46px
+}
+
+/* 下排容器 */
+.af-bar{
+  flex:0 0 100%;
+  width:100%;
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:0 8px 0 12px;
+  margin-top:2px
+}
+
+/* 引擎选择胶囊 */
+.af-eng-chip{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  height:32px;
+  padding:0 10px 0 5px;
+  border-radius:var(--r-pill);
+  border:1px solid var(--line);
+  background:var(--surface-chip);
+  color:var(--txt-2);
+  font-family:inherit;
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+  transition:background .16s var(--ease),color .16s var(--ease),border-color .16s var(--ease)
+}
+.af-eng-chip:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent-ring)}
+.af-eng-chip:active{transform:scale(.96)}
+.af-eng-chip-ico{
+  flex:0 0 auto;
+  width:20px;height:20px;
+  display:grid;place-items:center;
+  border-radius:6px;
+  font-size:10px;font-weight:800;line-height:1
+}
+.af-eng-chip-tx{
+  flex:0 0 auto;
+  max-width:64px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.af-eng-chip-caret{
+  flex:0 0 auto;
+  font-size:9px;
+  opacity:.55;
+  margin-left:-1px
+}
+
+/* 搜索按钮 */
+.af-go{
+  margin-left:auto;
+  flex:0 0 auto;
+  height:34px;
+  padding:0 20px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  border:1px solid transparent;
+  border-radius:var(--r-pill);
+  background:linear-gradient(135deg,var(--accent),var(--accent-2));
+  color:#fff;
+  font-family:inherit;
+  font-size:13px;
+  font-weight:800;
+  letter-spacing:.04em;
+  cursor:pointer;
+  box-shadow:0 8px 18px -12px var(--accent-glow),inset 0 1px 0 rgba(255,255,255,.24);
+  transition:filter .18s var(--ease),transform .3s var(--jelly)
+}
+.af-go:hover{filter:brightness(1.05)}
+.af-go:active{transform:scale(.95)}
+
+/* 放大镜可点（两种入口都能开面板） */
+.search-box .search-icon{
+  pointer-events:auto;
+  cursor:pointer;
+  transition:color .18s var(--ease),transform .35s var(--jelly)
+}
+.search-box .search-icon::after{
+  content:"";
+  position:absolute;
+  inset:-7px -4px;
+  border-radius:50%
+}
+.search-box .search-icon:hover{color:var(--accent)}
+.search-box .search-icon:active{transform:scale(.9)}
+
+/* ---------- 引擎面板 ---------- */
+.af-eng{
+  position:absolute;
+  top:calc(100% + 6px);
+  left:8px;
+  z-index:60;
+  width:170px;
+  padding:6px;
+  border-radius:var(--r-3);
+  border:1px solid var(--hairline);
+  background:var(--surface-float);
+  box-shadow:var(--elv-4);
+  -webkit-backdrop-filter:blur(var(--blur-l)) saturate(var(--sat-l));
+  backdrop-filter:blur(var(--blur-l)) saturate(var(--sat-l));
+  opacity:0;
+  visibility:hidden;
+  transform:translateY(-6px) scale(.96);
+  transform-origin:top left;
+  transition:opacity .18s var(--ease),transform .3s var(--jelly),visibility .18s var(--ease)
+}
+.af-eng.show{opacity:1;visibility:visible;transform:none}
+html.perf-lite .af-eng{
+  -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--fallback-solid)
+}
+
+.af-eng-item{
+  display:flex;
+  align-items:center;
+  gap:9px;
+  width:100%;
+  padding:7px 8px;
+  border:0;
+  border-radius:var(--r-2);
+  background:none;
+  color:var(--txt-2);
+  font-family:inherit;
+  font-size:12.5px;
+  font-weight:700;
+  text-align:left;
+  cursor:pointer;
+  transition:background .14s var(--ease),color .14s var(--ease)
+}
+.af-eng-item:hover{background:var(--accent-soft);color:var(--accent)}
+.af-eng-ico{
+  flex:0 0 auto;
+  width:22px;height:22px;
+  display:grid;place-items:center;
+  border-radius:7px;
+  font-size:11px;font-weight:800;line-height:1
+}
+.af-eng-name{
+  flex:1 1 auto;
+  min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap
+}
+.af-eng-tick{flex:0 0 auto;font-size:11px;color:var(--accent);opacity:0}
+.af-eng-item.on .af-eng-tick{opacity:1}
+`;
+
+  var oldStyle = document.getElementById('afSearchCss');
+  if (oldStyle && oldStyle.parentNode) oldStyle.parentNode.removeChild(oldStyle);
+  var styleEl = document.createElement('style');
+  styleEl.id = 'afSearchCss';
+  styleEl.textContent = CSS;
+  document.head.appendChild(styleEl);
+
+  /* ======================= 工具 ======================= */
+  function findEngine(id) {
+    for (var i = 0; i < ENGINES.length; i++) {
+      if (ENGINES[i].id === id) return ENGINES[i];
+    }
+    return ENGINES[0];
+  }
+
+  function readEngine() {
+    try { return findEngine(localStorage.getItem(KEY) || 'bing'); }
+    catch (e) { return ENGINES[0]; }
+  }
+
+  function saveEngine(id) {
+    try { localStorage.setItem(KEY, id); } catch (e) {}
+  }
+
+  function openTab(url) {
+    var a = document.createElement('a');
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener noreferrer';
+    a.style.display = 'none';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
+
+  function syncMeta() {
+    if (input) input.setAttribute('placeholder', '在' + engine.name + '中搜索…');
+    if (!engChip) return;
+    while (engChip.firstChild) engChip.removeChild(engChip.firstChild);
+
+    var ico = document.createElement('span');
+    ico.className = 'af-eng-chip-ico';
+    ico.textContent = engine.short;
+    ico.style.color = engine.color;
+    ico.style.background = engine.color + '22';
+
+    var tx = document.createElement('span');
+    tx.className = 'af-eng-chip-tx';
+    tx.textContent = engine.name;
+
+    var cr = document.createElement('span');
+    cr.className = 'af-eng-chip-caret';
+    cr.textContent = '▾';
+
+    engChip.appendChild(ico);
+    engChip.appendChild(tx);
+    engChip.appendChild(cr);
+  }
+
+  /* ======================= 面板 ======================= */
+  function buildPanel() {
+    if (panel) return;
+    var area = document.querySelector('.search-area') || (box ? box.parentNode : null);
+    if (!area) return;
+
+    panel = document.createElement('div');
+    panel.className = 'af-eng';
+    panel.id = 'afEngPanel';
+    panel.setAttribute('role', 'menu');
+
+    for (var i = 0; i < ENGINES.length; i++) {
+      (function (en) {
+        var item = document.createElement('button');
+        item.type = 'button';
+        item.className = 'af-eng-item';
+        item.dataset.eng = en.id;
+        item.setAttribute('role', 'menuitem');
+
+        var ico = document.createElement('span');
+        ico.className = 'af-eng-ico';
+        ico.textContent = en.short;
+        ico.style.color = en.color;
+        ico.style.background = en.color + '22';
+
+        var nm = document.createElement('span');
+        nm.className = 'af-eng-name';
+        nm.textContent = en.name;
+
+        var tick = document.createElement('span');
+        tick.className = 'af-eng-tick';
+        tick.textContent = '✓';
+
+        item.appendChild(ico);
+        item.appendChild(nm);
+        item.appendChild(tick);
+
+        item.addEventListener('click', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          setEngine(en.id);
+          closePanel();
+          if (input) input.focus();
+        });
+
+        panel.appendChild(item);
+      })(ENGINES[i]);
+    }
+
+    area.appendChild(panel);
+    markActive();
+  }
+
+  function markActive() {
+    if (!panel) return;
+    var items = panel.querySelectorAll('.af-eng-item');
+    for (var i = 0; i < items.length; i++) {
+      items[i].classList.toggle('on', items[i].dataset.eng === engine.id);
+    }
+  }
+
+  function setEngine(id) {
+    engine = findEngine(id);
+    saveEngine(engine.id);
+    markActive();
+    syncMeta();
+  }
+
+  function openPanel() {
+    if (!panel) return;
+    markActive();
+    panel.classList.add('show');
+    if (icon) icon.setAttribute('aria-expanded', 'true');
+  }
+
+  function closePanel() {
+    if (!panel) return;
+    panel.classList.remove('show');
+    if (icon) icon.setAttribute('aria-expanded', 'false');
+  }
+
+  function togglePanel() {
+    if (!panel) return;
+    if (panel.classList.contains('show')) closePanel();
+    else openPanel();
+  }
+
+  /* ======================= 搜索 ======================= */
+  function doSearch() {
+    var q = (input && input.value ? input.value : '').trim();
+    if (!q) { if (input) input.focus(); return; }
+    openTab(engine.url + encodeURIComponent(q));
+  }
+
+  /* ======================= 启动 ======================= */
+  function init() {
+    if (inited) return;
+
+    box = document.getElementById('searchBox');
+    clearBtn = document.getElementById('searchClear');
+
+    icon = document.querySelector('.search-box .search-icon');
+    if (!icon) {
+      var svg = document.querySelector('.search-box svg');
+      if (svg && svg.parentNode) icon = svg.parentNode;
+    }
+
+    var oldInput = document.getElementById('searchInput');
+    if (!oldInput || !box || !icon) return;
+
+    inited = true;
+
+    /* 克隆输入框 = 丢掉原站监听，站内搜索静默 */
+    input = oldInput.cloneNode(true);
+    input.removeAttribute('list');
+    oldInput.parentNode.replaceChild(input, oldInput);
+
+    icon.setAttribute('role', 'button');
+    icon.setAttribute('aria-label', '切换搜索引擎');
+    icon.setAttribute('aria-expanded', 'false');
+
+    engine = readEngine();
+
+    /* 下排：引擎胶囊 + 搜索按钮 */
+    if (!box.querySelector('.af-bar')) {
+      var bar = document.createElement('div');
+      bar.className = 'af-bar';
+
+      engChip = document.createElement('button');
+      engChip.type = 'button';
+      engChip.className = 'af-eng-chip';
+      engChip.id = 'afEngChip';
+      engChip.setAttribute('aria-haspopup', 'true');
+      engChip.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        togglePanel();
+      });
+
+      goBtn = document.createElement('button');
+      goBtn.type = 'button';
+      goBtn.id = 'afGoBtn';
+      goBtn.className = 'af-go';
+      goBtn.textContent = '搜索';
+      goBtn.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        closePanel();
+        doSearch();
+      });
+
+      bar.appendChild(engChip);
+      bar.appendChild(goBtn);
+      box.appendChild(bar);
+    }
+
+    syncMeta();
+
+    /* 输入框 */
+    input.addEventListener('input', function () {
+      box.classList.toggle('has-value', input.value.length > 0);
+    });
+
+    input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        closePanel();
+        doSearch();
+      } else if (e.key === 'Escape') {
+        if (panel && panel.classList.contains('show')) {
+          e.preventDefault();
+          closePanel();
+        } else if (input.value) {
+          e.preventDefault();
+          input.value = '';
+          box.classList.remove('has-value');
+        } else {
+          input.blur();
+        }
+      }
+    });
+
+    /* 清空按钮 */
+    if (clearBtn) {
+      var newClear = clearBtn.cloneNode(true);
+      clearBtn.parentNode.replaceChild(newClear, clearBtn);
+      clearBtn = newClear;
+      newClear.addEventListener('click', function (e) {
+        e.preventDefault();
+        e.stopPropagation();
+        input.value = '';
+        box.classList.remove('has-value');
+        input.focus();
+      });
+    }
+
+    /* 放大镜也能开面板 */
+    icon.addEventListener('click', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      togglePanel();
+    });
+
+    buildPanel();
+
+    /* 点别处关闭 */
+    document.addEventListener('click', function (e) {
+      if (!panel || !panel.classList.contains('show')) return;
+      if (panel.contains(e.target)) return;
+      if (icon.contains(e.target)) return;
+      if (engChip && engChip.contains(e.target)) return;
+      closePanel();
+    });
+
+    /* 快捷键 */
+    document.addEventListener('keydown', function (e) {
+      if (document.body.classList.contains('modal-open')) return;
+      var tag = (document.activeElement && document.activeElement.tagName) || '';
+      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+        e.preventDefault();
+        input.focus();
+      } else if (e.key === '/' && !/input|textarea|select/i.test(tag)) {
+        e.preventDefault();
+        input.focus();
+      } else if (e.key === 'Escape') {
+        closePanel();
+      }
+    });
+
+    document.documentElement.setAttribute('data-af-search', '3');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', init, { once: true });
+  } else {
+    init();
+  }
+
+  setTimeout(init, 700);
+
+  window.AF_SEARCH = {
+    version: 3,
+    engines: ENGINES,
+    current: function () { return engine ? engine.id : 'bing'; },
+    set: setEngine
+  };
+})(window, document);
+</script>
 </body>
 </html>
