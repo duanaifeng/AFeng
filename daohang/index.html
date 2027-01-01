@@ -4716,6 +4716,108 @@ if (document.readyState === 'loading') {
 
 })(window, document);
 </script>
+<script id="afAdminFix">
+(function () {
+  'use strict';
+
+  var locked = false, lockY = 0;
+
+  function lock() {
+    if (locked) return;
+    lockY = window.pageYOffset || 0;
+    locked = true;
+    document.body.style.top = (-lockY) + 'px';
+    document.documentElement.classList.add('modal-open');
+    document.body.classList.add('modal-open');
+  }
+
+  function unlock() {
+    if (!locked) return;
+    locked = false;
+    document.documentElement.classList.remove('modal-open');
+    document.body.classList.remove('modal-open');
+    document.body.style.top = '';
+    var root = document.documentElement, prev = root.style.scrollBehavior;
+    root.style.scrollBehavior = 'auto';
+    window.scrollTo(0, lockY);
+    root.style.scrollBehavior = prev;
+  }
+
+  /* 探针：屏幕底部弹一条绿字 */
+  function probe(msg) {
+    var b = document.getElementById('afProbe');
+    if (!b) {
+      b = document.createElement('div');
+      b.id = 'afProbe';
+      b.style.cssText = 'position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:99999;'
+        + 'padding:8px 14px;border-radius:999px;background:#10261a;color:#7ee8a2;'
+        + 'border:1px solid #2f8f57;font:12px/1.4 ui-monospace,monospace;white-space:nowrap;'
+        + 'pointer-events:none;transition:opacity .25s';
+      document.body.appendChild(b);
+    }
+    b.textContent = msg;
+    b.style.opacity = '1';
+    clearTimeout(b._t);
+    b._t = setTimeout(function () { b.style.opacity = '0'; }, 1600);
+  }
+
+  function openAdmin() {
+    var modal = document.getElementById('adminModal');
+    var key = document.getElementById('adminKey');
+
+    if (!modal) { probe('✗ 找不到 #adminModal'); return; }
+    if (!key) { probe('✗ 找不到 #adminKey'); return; }
+
+    modal.classList.add('show');
+    modal.setAttribute('aria-hidden', 'false');
+    lock();
+
+    key.value = '';
+    probe('✓ adminModal.show = ' + modal.classList.contains('show'));
+
+    setTimeout(function () {
+      try { key.focus(); } catch (e) {}
+    }, 60);
+  }
+
+  function closeAdmin() {
+    var modal = document.getElementById('adminModal');
+    if (!modal) return;
+    modal.classList.remove('show');
+    modal.setAttribute('aria-hidden', 'true');
+    unlock();
+  }
+
+  /* 捕获阶段接管，避免和主脚本重复触发 */
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    if (!t || !t.closest) return;
+
+    if (t.closest('#btnAdmin')) {
+      e.preventDefault();
+      e.stopPropagation();
+      probe('✓ 点中管理员按钮');
+      openAdmin();
+      return;
+    }
+
+    var closer = t.closest('[data-close]');
+    if (closer && closer.closest('#adminModal')) {
+      e.preventDefault();
+      e.stopPropagation();
+      closeAdmin();
+    }
+  }, true);
+
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    var modal = document.getElementById('adminModal');
+    if (modal && modal.classList.contains('show')) {
+      e.preventDefault();
+      closeAdmin();
+    }
+  }, true);
+})();
+</script>
 </body>
 </html>
-
