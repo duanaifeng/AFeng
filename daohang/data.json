@@ -1,7 +1,7 @@
 [
   {
     "category": "本站原创",
-    "icon": "📌",
+    "icon": "⭐",
     "color": "#60a5fa",
     "items": [
       {
@@ -410,13 +410,25 @@
           "逆向",
           "安全"
         ]
+      },
+      {
+        "name": "轻启商店",
+        "desc": "鸿蒙 HAP 应用商店，附多端签装工具",
+        "detail": "面向鸿蒙生态的 HAP 应用商店（Hap Gallery），提供 HarmonyOS 手机平板未签名 HAP 与鸿蒙 PC 已签名 APP 直接安装。配套提供 Android、macOS、Windows 签装工具下载，并附使用手册与签装教程，按步骤开启开发者模式即可完成首次签装。",
+        "url": "https://quietstart.store/",
+        "id": "qingqi-shangdian",
+        "tags": [
+          "鸿蒙",
+          "资源",
+          "APP"
+        ]
       }
     ]
   },
   {
     "category": "实用工具",
-    "icon": "🧰",
-    "color": "#cbd5e1",
+    "icon": "🛠️",
+    "color": "#94a3b8",
     "items": [
       {
         "name": "在线PS",
@@ -608,24 +620,52 @@
       },
       {
         "name": "23-4 DNS",
-        "desc": "轻量去广告，只记查询总量",
-        "detail": "个人自建加密 DNS，过滤广告与追踪器，只统计查询总量、不记录具体域名，站内附自检页验证是否生效。注重隐私又想顺手去广告时可选。",
-        "url": "https://dns.23-4.cn/",
+        "desc": "轻量去广告，已迁新站",
+        "detail": "个人自建加密 DNS，过滤广告与追踪器，只统计查询总量、不记录具体域名。旧域名战报已停止更新，数据统一在新站展示，原有账号、解析数据与会员权益保留；加密 DNS 主机名不变，已配置设备无需改动。",
+        "url": "",
         "id": "23-4-dns",
         "tags": [
           "DNS",
           "自建"
+        ],
+        "popup": [
+          {
+            "label": "主站入口",
+            "desc": "原站与规则说明",
+            "detail": "主站入口，查看规则说明与自检页。",
+            "url": "https://dns.23-4.cn/"
+          },
+          {
+            "label": "备用 / 新站入口",
+            "desc": "战报与新站统一展示",
+            "detail": "新站入口，旧域名战报停止更新后数据统一在此展示，原账号与权益保留，无需重新注册。",
+            "url": "https://j.23-4.cn"
+          }
         ]
       },
       {
         "name": "Sofmed DNS",
-        "desc": "协议齐全，规则可导出给 AdGuard",
-        "detail": "支持 DoH / DoH3 / DoT / DoQ 与明文 DNS，广告黑名单定时更新，可导出为 AdGuard 规则直接复用，站点另附 KMS 激活工具。KMS 激活属版权灰色区，仅作信息收录，不建议用于商用授权。",
-        "url": "https://dns.sofmed.cn/",
+        "desc": "国内自建加密 DNS，注册领专属 DoH",
+        "detail": "国内自建加密 DNS 服务，注册账号后获取专属 DoH 地址，填入手机或路由器即可生效。拦截规则覆盖约 30 万个域名，含广告、追踪与恶意站点；不记录查询日志，支持 DoH / DoT / DoQ / 53，体验版 7 天，另提供 AdGuard 规则导出复用。",
+        "url": "",
         "id": "sofmed-dns",
         "tags": [
           "DNS",
           "自建"
+        ],
+        "popup": [
+          {
+            "label": "主入口",
+            "desc": "原站入口",
+            "detail": "Sofmed DNS 原站入口，支持注册后获取专属加密 DNS 地址。",
+            "url": "https://dns.sofmed.cn/"
+          },
+          {
+            "label": "国内入口",
+            "desc": "国内节点注册与登录",
+            "detail": "国内访问入口，注册后拿到自己的 DoH 地址，填进手机或路由器即生效。",
+            "url": "https://img.wcpiy.cn/"
+          }
         ]
       },
       {
@@ -641,13 +681,25 @@
       },
       {
         "name": "XLXBK DNS",
-        "desc": "付费专属节点，参数不公开",
-        "detail": "面向 VIP 付费用户的 DNS 服务，官网不公开解析地址与端口，节点信息需登录后台查看。付费前建议先小额试水，确认可退。",
+        "desc": "注册后免费可用，另有付费档",
+        "detail": "需注册账号后使用，提供免费与付费两种档位。免费档已可满足日常解析；付费档面向更高查询量或更多规则需求，具体权益以站内当前页面为准。",
         "url": "https://www.xlxbk.cn",
         "id": "xlxbk-dns",
         "tags": [
           "DNS",
           "自建"
+        ]
+      },
+      {
+        "name": "DNSForge",
+        "desc": "自研 DNS 管理面板，签到送会员",
+        "detail": "自研无第三方依赖的 DNS 管理面板，界面涵盖总览、我的 DNS、上游延迟、规则、订阅、查询日志、通知与设置，并支持下载 DNSForge APP。提供签到送会员、下载 APP 送一个月等权益，具体以站内说明为准。",
+        "url": "https://adguardhome.lv10.ren",
+        "id": "dnsforge",
+        "tags": [
+          "DNS",
+          "自建",
+          "原创"
         ]
       }
     ]
@@ -655,7 +707,7 @@
   {
     "category": "网络加速",
     "icon": "⚡",
-    "color": "#3b82f6",
+    "color": "#818cf8",
     "items": [
       {
         "name": "52IPLC",
@@ -706,7 +758,7 @@
   {
     "category": "网络检测",
     "icon": "📡",
-    "color": "#14b8a6",
+    "color": "#7dd3fc",
     "items": [
       {
         "name": "网易网络诊断",
@@ -780,7 +832,7 @@
     ]
   },
   {
-    "category": "脚本与扩展",
+    "category": "增强与扩展",
     "icon": "🧩",
     "color": "#4ade80",
     "items": [
@@ -870,6 +922,42 @@
         "tags": [
           "广告",
           "拦截"
+        ]
+      },
+      {
+        "name": "anti-AD",
+        "desc": "中文区高命中率广告过滤列表",
+        "detail": "面向中文区的广告过滤列表，通过 DNS 解析层拦截广告域名、电视盒子广告与 App 内置广告，同时屏蔽日志收集与大数据统计等隐私站点。合并去重多家 hosts 与过滤列表，主动剔除失效域名并强化黑白名单，支持 AdGuardHome、dnsmasq、Surge、Pi-hole、Clash、SmartDNS、sing-box 等组件，各格式规则定期自动更新。",
+        "url": "https://anti-ad.net/",
+        "id": "anti-ad",
+        "tags": [
+          "广告",
+          "拦截",
+          "规则"
+        ]
+      },
+      {
+        "name": "秋风广告规则",
+        "desc": "中文移动端流氓广告过滤订阅",
+        "detail": "专注清理中文网络移动端流氓广告的过滤规则，在网络层直接断开请求。支持手机、电视与路由器，订阅一次后自动更新。站内提供订阅规则、教程、排障与说明。",
+        "url": "https://awavenue.top/",
+        "id": "qiufeng-guanggao-guize",
+        "tags": [
+          "广告",
+          "拦截",
+          "规则"
+        ]
+      },
+      {
+        "name": "海哥规则",
+        "desc": "海哥 AdGuardHome 规则，含拦截/放行/游戏规则",
+        "detail": "海哥维护的 AdGuardHome 规则，定时自动从服务器拉取更新，频率较慢但稳定可靠。规则文件分工：hg1.txt 为拦截文件（放黑名单），hg2.txt 为放行文件（放白名单），yx.txt 用于拦截游戏本身（非仅拦截游戏内广告），hg.txt 为已废弃测试文件。\n\n相关地址：\n· 导航页：http://hgzs.uunat.com（浏览器打开）\n· 其他规则地址：http://www.hgzs.host\n· IPv6 规则地址：http://gz.hgzs.host:3333/hg1.txt\n· IPv6 私人 DNS：dns.hgzs.host（使用时需确保网络有 IPv6）\n· 讨论群：AdGuardHome规则分享与讨论群，群号 630814741\n\n仓库更新较慢，部分地址需要网络环境；规则仅作个人屏蔽与隐私保护用途，不接受拼夕夕拦截反馈。",
+        "url": "https://github.com/2771936993/HG/",
+        "id": "haige-guize",
+        "tags": [
+          "广告",
+          "拦截",
+          "规则"
         ]
       }
     ]
