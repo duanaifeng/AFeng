@@ -1784,7 +1784,7 @@ html.perf-lite *{transition-duration:90ms!important}
     function exit() { current = 'browse'; ui(); Renderer.render(); Toast.show('已退出编辑模式'); }
     return { editing: function () { return current === 'admin'; }, current: function () { return current; },
       enter: enter, exit: exit, ui: ui,
-      init: function () { current = Auth.isAdmin() ? 'admin' : 'browse'; ui(); } };
+      init: function () { current = 'browse'; ui(); } };
   })();
 
   /* ===== 13. 点击委托（唯一入口） ===== */
@@ -2039,7 +2039,12 @@ html.perf-lite *{transition-duration:90ms!important}
   function bindEvents() {
     var on = function (sel, type, fn) { var n = U.$(sel); if (n) n.addEventListener(type, fn); };
     on('#btnSettings', 'click', function () {
-      if (!Mode.editing()) { openLogin(); return; }
+      if (!Mode.editing()) {
+        /* 已登录过就直接进编辑态，不再重复要密码；从未登录才弹登录框 */
+        if (Auth.isAdmin() || Auth.token()) { Mode.enter(); return; }
+        openLogin();
+        return;
+      }
       /* 管理模式下的二次点击：仅退出编辑，或连本机凭据一起清掉 */
       Confirm.ask({
         title: '管理操作',
