@@ -1,0 +1,24 @@
+{
+  "app": "工时记账",
+  "version": 1,
+  "exportedAt": "2027-01-02 11:44",
+  "settings": {
+    "mode": "formal",
+    "formal": {
+      "base": 5000,
+      "company": "",
+      "subsidies": [],
+      "rate": 0
+    },
+    "temp": {
+      "rate": 20,
+      "company": "",
+      "subsidies": [],
+      "base": 0
+    }
+  },
+  "records": {
+    "formal": {},
+    "temp": {}
+  }
+}
