@@ -1035,5 +1035,43 @@
         "popup": []
       }
     ]
+  },
+  {
+    "category": "时间就是时间",
+    "icon": "globe",
+    "color": "#f472b6",
+    "items": [
+      {
+        "name": "思君少年时",
+        "desc": "",
+        "detail": "",
+        "url": "https://duanaifeng.github.io/AFeng/daohang/?item=xiyi-ganji-rili",
+        "id": "item-7v4fbc",
+        "tags": [],
+        "popup": []
+      },
+      {
+        "name": "这只是",
+        "desc": "",
+        "detail": "",
+        "url": "",
+        "id": "item-1ri7t1j",
+        "tags": [],
+        "popup": [
+          {
+            "label": "111",
+            "url": "https://duanaifeng.github.io/AFeng/daohang/?item=xiyi-ganji-rili",
+            "desc": "",
+            "detail": ""
+          },
+          {
+            "label": "222222",
+            "url": "https://duanaifeng.github.io/AFeng/daohang/?item=xiyi-ganji-rili",
+            "desc": "",
+            "detail": ""
+          }
+        ]
+      }
+    ]
   }
 ]
