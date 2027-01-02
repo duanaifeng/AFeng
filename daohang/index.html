@@ -966,7 +966,7 @@ html.perf-lite *{transition-duration:90ms!important}
 
   /* ===== 1. 配置 ===== */
   var CFG = {
-    APP_VERSION: '5.0.0',
+    APP_VERSION: '4.0',
     DATA_URL: 'data.json',
     DATA_TIMEOUT: 8000,
     DEFAULT_ICON: 'folder',
@@ -1209,7 +1209,13 @@ html.perf-lite *{transition-duration:90ms!important}
       clearEdits(); SOURCE = 'official';
     }
     function reset() { Store.del(CFG.KEY.CACHE); clearEdits(); return fetchNet(); }
-    return { validate: validate, load: load, fetchNet: fetchNet, saveOfficial: saveOfficial, reset: reset,
+    function persist() {
+      var ok = Store.jset(CFG.KEY.CACHE, { version: CFG.APP_VERSION, ts: Date.now(), data: DATA });
+      if (ok) markEdits();
+      return ok;
+    }
+
+    return { validate: validate, load: load, fetchNet: fetchNet, saveOfficial: saveOfficial, reset: reset, persist: persist,
       hasEdits: hasEdits, markEdits: markEdits, clearEdits: clearEdits,
       get: function () { return DATA; }, set: function (a) { DATA = a; }, source: function () { return SOURCE; } };
   })();
@@ -1334,9 +1340,9 @@ html.perf-lite *{transition-duration:90ms!important}
       var skel = U.$('#skeleton'); if (skel) U.clear(skel);
       var y = window.pageYOffset || document.documentElement.scrollTop || 0;
       openLi = null; U.clear(app);
-      var DATA = Data.get();
-      if (!DATA.length) app.appendChild(Renderer.empty());
-      else { var frag = document.createDocumentFragment(); for (var i = 0; i < DATA.length; i++) frag.appendChild(Renderer.section(DATA[i], i)); app.appendChild(frag); }
+      var list = Data.get();
+      if (!list.length) app.appendChild(Renderer.empty());
+      else { var frag = document.createDocumentFragment(); for (var i = 0; i < list.length; i++) frag.appendChild(Renderer.section(list[i], i)); app.appendChild(frag); }
       Renderer.paging();
       var after = window.pageYOffset || document.documentElement.scrollTop || 0;
       if (y > 0 && Math.abs(after - y) > 1) {
@@ -1344,7 +1350,6 @@ html.perf-lite *{transition-duration:90ms!important}
         r.style.scrollBehavior = 'auto'; try { window.scrollTo(0, y); } catch (e) {} r.style.scrollBehavior = prev;
       }
       var mainEl = U.$('#main'); if (mainEl) mainEl.setAttribute('aria-busy', 'false');
-      document.dispatchEvent(new CustomEvent('af:render'));
     },
     empty: function () {
       var w = U.el('div', 'empty-state');
@@ -1363,7 +1368,7 @@ html.perf-lite *{transition-duration:90ms!important}
       return b;
     },
     section: function (g, gi) {
-      var DATA = Data.get();
+      var list = Data.get();
       var bg = U.rgba(g.color, .15), bd = U.rgba(g.color, .30), ln = U.rgba(g.color, .45);
       var sec = U.el('section', 'section'); sec.dataset.gi = String(gi); sec.setAttribute('aria-labelledby', 'sec-' + gi);
       var head = U.el('div', 'section-head');
@@ -1375,7 +1380,7 @@ html.perf-lite *{transition-duration:90ms!important}
       var acts = U.el('div', 'section-actions');
       acts.appendChild(Renderer.act('add-item', gi, -1, 'plus', '在此分类新建条目', 'add'));
       acts.appendChild(Renderer.act('up-group', gi, -1, 'up', '上移分类', '', gi === 0));
-      acts.appendChild(Renderer.act('down-group', gi, -1, 'down', '下移分类', '', gi === DATA.length - 1));
+      acts.appendChild(Renderer.act('down-group', gi, -1, 'down', '下移分类', '', gi === list.length - 1));
       acts.appendChild(Renderer.act('edit-group', gi, -1, 'pencil', '编辑分类'));
       acts.appendChild(Renderer.act('del-group', gi, -1, 'close', '删除分类', 'del'));
       head.append(icon, title, count, rule, acts); sec.appendChild(head);
@@ -1593,7 +1598,7 @@ html.perf-lite *{transition-duration:90ms!important}
       return out;
     }
     function link(gi, ii) {
-      var DATA = Data.get(), g = DATA[gi];
+      var list = Data.get(), g = list[gi];
       if (!g) { Toast.show('请先选择分类'); return; }
       var isNew = typeof ii !== 'number' || ii < 0, it = isNew ? null : g.items[ii];
       var multi = !!(it && it.popup && it.popup.length);
@@ -1606,7 +1611,7 @@ html.perf-lite *{transition-duration:90ms!important}
       U.$('#linkTags').value = it && it.tags ? it.tags.join('，') : '';
       U.$('#linkId').value = it ? (it.id || '') : '';
       var sel = U.$('#linkGroup'); U.clear(sel);
-      DATA.forEach(function (gg, i) { var o = U.el('option', null, gg.category); o.value = String(i); sel.appendChild(o); });
+      list.forEach(function (gg, i) { var o = U.el('option', null, gg.category); o.value = String(i); sel.appendChild(o); });
       sel.value = String(gi);
       U.clear(U.$('#popupList'));
       if (it && it.popup) it.popup.forEach(function (p) { addRow(p); });
@@ -1615,9 +1620,9 @@ html.perf-lite *{transition-duration:90ms!important}
     }
     function saveLink() {
       if (!LC) return;
-      var DATA = Data.get();
+      var list = Data.get();
       var target = parseInt(U.$('#linkGroup').value, 10);
-      if (!(target >= 0 && target < DATA.length)) { Toast.show('请选择所属分类'); return; }
+      if (!(target >= 0 && target < list.length)) { Toast.show('请选择所属分类'); return; }
       var name = U.clean(U.$('#linkName').value, 100);
       if (!name) { Toast.show('请填写名称'); U.$('#linkName').focus(); return; }
       var next = { name: name, desc: U.clean(U.$('#linkDesc').value, CFG.META.DESC_MAX),
@@ -1625,7 +1630,7 @@ html.perf-lite *{transition-duration:90ms!important}
         id: U.clean(U.$('#linkId').value, CFG.META.ID_MAX),
         tags: U.cleanTags(U.$('#linkTags').value.split(/[,，\s]+/)), popup: [] };
       if (!next.id && LC.origin && LC.origin.id) next.id = LC.origin.id;
-      if (!next.id) next.id = U.uid(name + '|' + DATA[target].category);
+      if (!next.id) next.id = U.uid(name + '|' + list[target].category);
       if (LC.type === 'single') {
         var url = U.safeUrl(U.$('#linkUrl').value);
         if (!url) { Toast.show('网址格式无效'); U.$('#linkUrl').focus(); return; }
@@ -1636,19 +1641,19 @@ html.perf-lite *{transition-duration:90ms!important}
         next.popup = pop;
       }
       if (LC.origin) {
-        for (var i = 0; i < DATA.length; i++) {
-          var k = DATA[i].items.indexOf(LC.origin);
-          if (k >= 0) { DATA[i].items.splice(k, 1); break; }
+        for (var i = 0; i < list.length; i++) {
+          var k = list[i].items.indexOf(LC.origin);
+          if (k >= 0) { list[i].items.splice(k, 1); break; }
         }
       }
-      DATA[target].items.push(next);
+      list[target].items.push(next);
       Data.persist(); Modal.close(U.$('#linkModal')); Renderer.render();
       Toast.show(LC.origin ? '已保存修改' : '已添加条目');
     }
     function group(gi) {
-      var DATA = Data.get();
-      var isNew = typeof gi !== 'number' || gi < 0 || !DATA[gi];
-      var g = isNew ? { category: '', icon: CFG.DEFAULT_ICON, color: GROUP_COLORS[0] } : DATA[gi];
+      var list = Data.get();
+      var isNew = typeof gi !== 'number' || gi < 0 || !list[gi];
+      var g = isNew ? { category: '', icon: CFG.DEFAULT_ICON, color: GROUP_COLORS[0] } : list[gi];
       GC = { index: isNew ? -1 : gi, origin: isNew ? null : g, icon: Icon.normalize(g.icon), color: g.color };
       U.$('#groupTitle').textContent = isNew ? '新建分类' : '编辑分类';
       U.$('#groupName').value = g.category || '';
@@ -1717,19 +1722,18 @@ html.perf-lite *{transition-duration:90ms!important}
     }
     function saveGroup() {
       if (!GC) return;
-      var DATA = Data.get();
+      var list = Data.get();
       var name = U.clean(U.$('#groupName').value, 40);
       if (!name) { Toast.show('请填写分类名称'); U.$('#groupName').focus(); return; }
       var icon = Icon.normalize(GC.icon);
       var color = U.safeColor(GC.color);
       if (GC.origin) { GC.origin.category = name; GC.origin.icon = icon; GC.origin.color = color; }
-      else DATA.push({ category: name, icon: icon, color: color, items: [] });
+      else list.push({ category: name, icon: icon, color: color, items: [] });
       Data.persist(); Modal.close(U.$('#groupModal')); Renderer.render();
       Toast.show(GC.origin ? '分类已更新' : '分类已创建');
     }
     return { setType: setType, addRow: addRow, link: link, saveLink: saveLink, group: group, saveGroup: saveGroup };
   })();
-  Data.persist = function () { var ok = Store.jset(CFG.KEY.CACHE, { version: CFG.APP_VERSION, ts: Date.now(), data: Data.get() }); if (ok) Data.markEdits(); return ok; };
 
   /* ===== 11. 动作 ===== */
   var Actions = {
@@ -1748,14 +1752,14 @@ html.perf-lite *{transition-duration:90ms!important}
       Data.persist(); Renderer.render();
     },
     delGroup: function (gi) {
-      var DATA = Data.get(); if (!DATA[gi]) return;
-      Confirm.ask({ title: '删除分类', message: '将删除「' + DATA[gi].category + '」及其下全部条目，不可恢复。', okText: '删除', danger: true })
-        .then(function (ok) { if (!ok) return; DATA.splice(gi, 1); Data.persist(); Renderer.render(); Toast.show('分类已删除'); });
+      var list = Data.get(); if (!list[gi]) return;
+      Confirm.ask({ title: '删除分类', message: '将删除「' + list[gi].category + '」及其下全部条目，不可恢复。', okText: '删除', danger: true })
+        .then(function (ok) { if (!ok) return; list.splice(gi, 1); Data.persist(); Renderer.render(); Toast.show('分类已删除'); });
     },
     moveGroup: function (gi, dir) {
-      var DATA = Data.get(); var j = gi + dir;
-      if (j < 0 || j >= DATA.length) return;
-      var t = DATA[gi]; DATA[gi] = DATA[j]; DATA[j] = t;
+      var list = Data.get(); var j = gi + dir;
+      if (j < 0 || j >= list.length) return;
+      var t = list[gi]; list[gi] = list[j]; list[j] = t;
       Data.persist(); Renderer.render();
     },
     reset: function () {
@@ -1817,6 +1821,8 @@ html.perf-lite *{transition-duration:90ms!important}
     if (hit) {
       var li = hit.closest('.item');
       if (!li || li.classList.contains('empty-item') || li.classList.contains('placeholder')) return;
+      /* 编辑模式下点卡片 = 编辑该条目，与点 ✎ 完全一致 */
+      if (Mode.editing()) { Forms.link(parseInt(li.dataset.gi, 10), parseInt(li.dataset.ii, 10)); return; }
       if (li.dataset.popup === '1') { if (li.classList.contains('af-open')) Card.collapse(); else Card.expand(li); }
       else { var ctx = ctxOf(li); if (ctx && ctx.item.url) window.open(ctx.item.url, '_blank', 'noopener'); }
     }
@@ -2033,8 +2039,19 @@ html.perf-lite *{transition-duration:90ms!important}
   function bindEvents() {
     var on = function (sel, type, fn) { var n = U.$(sel); if (n) n.addEventListener(type, fn); };
     on('#btnSettings', 'click', function () {
-      if (Mode.editing()) { Toast.show('已处于编辑模式，点「完成」可退出'); return; }
-      openLogin();
+      if (!Mode.editing()) { openLogin(); return; }
+      /* 管理模式下的二次点击：仅退出编辑，或连本机凭据一起清掉 */
+      Confirm.ask({
+        title: '管理操作',
+        message: '当前处于编辑模式。选「仅退出编辑」保留登录状态；选「退出并清除」会删除本机保存的令牌，下次需要重新输入。',
+        okText: '退出并清除',
+        cancelText: '仅退出编辑',
+        danger: true
+      }).then(function (clear) {
+        if (clear) { Store.del(CFG.KEY.CLOUD); Auth.setAdmin(false); }
+        Mode.exit();
+        if (clear) Toast.show('已退出并清除本机凭据');
+      });
     });
     on('#btnAddLink', 'click', function () {
       if (!Mode.editing()) return;

@@ -1,9 +1,19 @@
 [
   {
     "category": "本站原创",
-    "icon": "📌",
+    "icon": "pin",
     "color": "#60a5fa",
     "items": [
+      {
+        "name": "主页",
+        "desc": "站长主页与全部作品入口",
+        "detail": "汇总站长的项目笔记与技术分享文章，也是本站各工具的出发页。想找哪个工具、看哪篇心得，从这里进最省事。",
+        "url": "https://duanaifeng.github.io/AFeng/",
+        "id": "aifeng-zhuye",
+        "tags": [
+          "主页"
+        ]
+      },
       {
         "name": "工时记账",
         "desc": "录入每日工时，自动算工资",
@@ -38,16 +48,6 @@
             "detail": "「街历」是街道日历的安卓 App 版，装到手机上不用每次开网页。四街循环按天查询，一键把集日导入安卓系统日历，到日子自动提醒，赶集不迷路。适合本地常赶集、想长期订阅提醒的人。",
             "url": "https://yun.139.com/shareweb/#/w/i/2yA8KjCwfroly"
           }
-        ]
-      },
-      {
-        "name": "主页",
-        "desc": "站长主页与全部作品入口",
-        "detail": "汇总站长的项目笔记与技术分享文章，也是本站各工具的出发页。想找哪个工具、看哪篇心得，从这里进最省事。",
-        "url": "https://duanaifeng.github.io/AFeng/",
-        "id": "aifeng-zhuye",
-        "tags": [
-          "主页"
         ]
       },
       {
@@ -87,7 +87,7 @@
   },
   {
     "category": "聆听音乐",
-    "icon": "🎵",
+    "icon": "music",
     "color": "#a78bfa",
     "items": [
       {
@@ -204,7 +204,7 @@
   },
   {
     "category": "随心观影",
-    "icon": "🎬",
+    "icon": "film",
     "color": "#f472b6",
     "items": [
       {
@@ -213,6 +213,17 @@
         "detail": "AI 驱动影视检索站，支持「想看类似某片的深夜剧」这类口语化描述找片，并给出相似推荐。片荒不知道看什么时，比翻榜单更高效。",
         "url": "https://kanju.ai/",
         "id": "kanju-ai",
+        "tags": [
+          "影视",
+          "AI"
+        ]
+      },
+      {
+        "name": "搜剧AI",
+        "desc": "说出片名，直接开播",
+        "detail": "对话式影视搜索：输入具体片名或一句口语描述，AI 自动匹配片源并直接在页面内打开播放器，不用跳第三方站。支持「快速 / 智能」两种检索模式与语音输入；首页给出热门影片榜、按日期查看的本周追剧日历，以及电视剧更新进度（如「更新至第 12 集」）。聚合的是网络公开片源，稳定性和清晰度随源变化，部分资源带水印提示。",
+        "url": "https://souju.ai/",
+        "id": "souju-ai",
         "tags": [
           "影视",
           "AI"
@@ -297,7 +308,7 @@
   },
   {
     "category": "聚合资源",
-    "icon": "📥",
+    "icon": "download",
     "color": "#fbbf24",
     "items": [
       {
@@ -427,9 +438,20 @@
   },
   {
     "category": "实用工具",
-    "icon": "🧰",
-    "color": "#fbbf24",
+    "icon": "toolbox",
+    "color": "#f59e0b",
     "items": [
+      {
+        "name": "在线PS",
+        "desc": "浏览器里直接修图",
+        "detail": "网页版图像处理工具，操作逻辑贴近 Photoshop，支持图层、裁剪、调色与常见格式导出。临时改个尺寸、抠个图，不必再装大型软件。",
+        "url": "https://tugaigai.com/online_ps/",
+        "id": "zaixian-ps",
+        "tags": [
+          "工具",
+          "图片"
+        ]
+      },
       {
         "name": "久创云运动",
         "desc": "改写运动 App 步数数据",
@@ -451,17 +473,6 @@
           "工具",
           "局域网",
           "开源"
-        ]
-      },
-      {
-        "name": "在线PS",
-        "desc": "浏览器里直接修图",
-        "detail": "网页版图像处理工具，操作逻辑贴近 Photoshop，支持图层、裁剪、调色与常见格式导出。临时改个尺寸、抠个图，不必再装大型软件。",
-        "url": "https://tugaigai.com/online_ps/",
-        "id": "zaixian-ps",
-        "tags": [
-          "工具",
-          "图片"
         ]
       },
       {
@@ -490,7 +501,7 @@
   },
   {
     "category": "系统装机",
-    "icon": "🖥️",
+    "icon": "monitor",
     "color": "#38bdf8",
     "items": [
       {
@@ -546,17 +557,6 @@
         ]
       },
       {
-        "name": "Rufus",
-        "desc": "轻量单镜像启动盘制作",
-        "detail": "免安装的启动盘制作工具，单文件运行、自带数字签名，简体中文界面，适配 Windows 与各类 Linux 镜像。只做单一镜像时比 Ventoy 更直接。",
-        "url": "https://rufus.ie/",
-        "id": "rufus",
-        "tags": [
-          "系统",
-          "U盘"
-        ]
-      },
-      {
         "name": "Ventoy",
         "desc": "拷进 ISO 即可多启动的 U 盘",
         "detail": "国产开源启动盘工具，把 ISO 文件直接拷进 U 盘即可在开机菜单里多选启动，无需反复格式化。新增系统只要再拷一个镜像，一个盘长期复用。",
@@ -566,12 +566,23 @@
           "系统",
           "U盘"
         ]
+      },
+      {
+        "name": "Rufus",
+        "desc": "轻量单镜像启动盘制作",
+        "detail": "免安装的启动盘制作工具，单文件运行、自带数字签名，简体中文界面，适配 Windows 与各类 Linux 镜像。只做单一镜像时比 Ventoy 更直接。",
+        "url": "https://rufus.ie/",
+        "id": "rufus",
+        "tags": [
+          "系统",
+          "U盘"
+        ]
       }
     ]
   },
   {
     "category": "DNS 服务",
-    "icon": "🛡️",
+    "icon": "shield",
     "color": "#22d3ee",
     "items": [
       {
@@ -680,6 +691,17 @@
         ]
       },
       {
+        "name": "XLXBK DNS",
+        "desc": "注册后免费可用，另有付费档",
+        "detail": "需注册账号后使用，提供免费与付费两种档位。免费档已可满足日常解析；付费档面向更高查询量或更多规则需求，具体权益以站内当前页面为准。",
+        "url": "https://www.xlxbk.cn",
+        "id": "xlxbk-dns",
+        "tags": [
+          "DNS",
+          "自建"
+        ]
+      },
+      {
         "name": "DNSForge",
         "desc": "自研 DNS 管理面板，签到送会员",
         "detail": "自研无第三方依赖的 DNS 管理面板，界面涵盖总览、我的 DNS、上游延迟、规则、订阅、查询日志、通知与设置，并支持下载 DNSForge APP。提供签到送会员、下载 APP 送一个月等权益，具体以站内说明为准。",
@@ -690,23 +712,12 @@
           "自建",
           "原创"
         ]
-      },
-      {
-        "name": "XLXBK DNS",
-        "desc": "注册后免费可用，另有付费档",
-        "detail": "需注册账号后使用，提供免费与付费两种档位。免费档已可满足日常解析；付费档面向更高查询量或更多规则需求，具体权益以站内当前页面为准。",
-        "url": "https://www.xlxbk.cn",
-        "id": "xlxbk-dns",
-        "tags": [
-          "DNS",
-          "自建"
-        ]
       }
     ]
   },
   {
     "category": "网络加速",
-    "icon": "⚡",
+    "icon": "zap",
     "color": "#818cf8",
     "items": [
       {
@@ -757,7 +768,7 @@
   },
   {
     "category": "网络检测",
-    "icon": "📡",
+    "icon": "wifi",
     "color": "#7dd3fc",
     "items": [
       {
@@ -833,7 +844,7 @@
   },
   {
     "category": "增强与扩展",
-    "icon": "🧩",
+    "icon": "grid",
     "color": "#4ade80",
     "items": [
       {
@@ -958,47 +969,6 @@
           "广告",
           "拦截",
           "规则"
-        ]
-      }
-    ]
-  },
-  {
-    "category": "测试",
-    "icon": "刚刚",
-    "color": "#fbbf24",
-    "items": [
-      {
-        "name": "测试单链接",
-        "desc": "测试",
-        "detail": "哈哈哈哈哈",
-        "url": "https://www.ghxi.com/",
-        "id": "item-mye6ubd1dahf",
-        "tags": [
-          "国家"
-        ]
-      },
-      {
-        "name": "测试多链接",
-        "desc": "dndkdidnddjdjndndmd",
-        "detail": "dndndmd",
-        "url": "",
-        "id": "item-mye7qtlbsyuf",
-        "tags": [
-          "男的就大男的"
-        ],
-        "popup": [
-          {
-            "label": "ghxi.com",
-            "desc": "谢谢谢谢",
-            "detail": "dddd",
-            "url": "https://www.ghxi.com/"
-          },
-          {
-            "label": "dddd",
-            "desc": "dddnmd",
-            "detail": "djdnndndkd",
-            "url": "https://www.ghxi.com/"
-          }
         ]
       }
     ]
