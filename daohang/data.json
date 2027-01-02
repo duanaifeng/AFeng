@@ -1,91 +1,5 @@
 [
   {
-    "category": "本站原创",
-    "icon": "pin",
-    "color": "#60a5fa",
-    "items": [
-      {
-        "name": "主页",
-        "desc": "站长主页与全部作品入口",
-        "detail": "汇总站长的项目笔记与技术分享文章，也是本站各工具的出发页。想找哪个工具、看哪篇心得，从这里进最省事。",
-        "url": "https://duanaifeng.github.io/AFeng/",
-        "id": "aifeng-zhuye",
-        "tags": [
-          "主页"
-        ]
-      },
-      {
-        "name": "工时记账",
-        "desc": "录入每日工时，自动算工资",
-        "detail": "网页端工时工资计算器，分临时工与正式工两种模式：临时工按日结口径核算，正式工按月薪口径核算。录入每日工时即自动汇总，适合按月对工时、对工资的人。",
-        "url": "https://duanaifeng.github.io/AFeng/gongshi/",
-        "id": "gongshi-jizhang",
-        "tags": [
-          "工具",
-          "效率"
-        ]
-      },
-      {
-        "name": "街道日历",
-        "desc": "四街赶集日，可导入手机日历",
-        "detail": "查询本地西邑街、永信街、羊邑街、丙麻街的赶集日期，支持导出 .ics 订阅到手机日历，到集日自动提醒。网页版免安装，另提供安卓 App「街历」可一键导入系统日历。",
-        "url": "",
-        "id": "xiyi-ganji-rili",
-        "tags": [
-          "生活",
-          "工具"
-        ],
-        "popup": [
-          {
-            "label": "网页版（免安装）",
-            "desc": "点开就查，可导出日历订阅",
-            "detail": "不用装东西，浏览器打开就能按日期查四街循环，支持选 1/3/6/10 年导出 .ics 文件，导入手机日历后形成订阅提醒。微信、QQ 里点不动时，复制网址用系统浏览器打开即可。适合临时查一下、或不想装 App 的人。",
-            "url": "https://duanaifeng.github.io/AFeng/ganji/"
-          },
-          {
-            "label": "街历 · 安卓 App",
-            "desc": "一键导入安卓日历，集日前提醒",
-            "detail": "「街历」是街道日历的安卓 App 版，装到手机上不用每次开网页。四街循环按天查询，一键把集日导入安卓系统日历，到日子自动提醒，赶集不迷路。适合本地常赶集、想长期订阅提醒的人。",
-            "url": "https://yun.139.com/shareweb/#/w/i/2yA8KjCwfroly"
-          }
-        ]
-      },
-      {
-        "name": "网络管家",
-        "desc": "局域网设备台账，数据只存本地",
-        "detail": "自动生成局域网拓扑图，配三协议探活，设备在线状态一眼看清；网段、名称、IP、图标全可自定义。宽带账号、路由后台地址、WiFi 密码按节点存档，纯本地存储零上传，支持备份导出。",
-        "url": "https://yun.139.com/shareweb/#/w/i/2zwSeN1Yzdaud",
-        "id": "wangluo-guanjia",
-        "tags": [
-          "局域网",
-          "设备"
-        ]
-      },
-      {
-        "name": "怀旧游戏库",
-        "desc": "浏览器直玩的老游戏合集",
-        "detail": "街机、掌机、Flash 三类怀旧小游戏合集，浏览器打开即玩，无需下载客户端。适合摸鱼几分钟或怀旧一把。",
-        "url": "https://duanaifeng.github.io/AFeng/game/",
-        "id": "huaijiu-youxiku",
-        "tags": [
-          "娱乐",
-          "游戏"
-        ]
-      },
-      {
-        "name": "电脑维护工具",
-        "desc": "易语言写的装机维护工具包",
-        "detail": "站长用易语言编写的维护工具合集，含装机辅助、系统故障排查等小工具，打包即用，针对国内常见故障场景，经百度网盘分发。易语言程序常被杀软误报，无毒可放心使用。",
-        "url": "https://pan.baidu.com/s/1hQTemxFEXxPJOMQtIlEo2w?pwd=8888",
-        "id": "diannao-weihu-gongju",
-        "tags": [
-          "工具",
-          "系统"
-        ]
-      }
-    ]
-  },
-  {
     "category": "聆听音乐",
     "icon": "music",
     "color": "#a78bfa",
@@ -99,7 +13,8 @@
         "tags": [
           "音乐",
           "开源"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "MoeKoe Music",
@@ -110,7 +25,8 @@
         "tags": [
           "音乐",
           "开源"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "GD音乐台",
@@ -121,7 +37,8 @@
         "tags": [
           "音乐",
           "聚合"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "音乐接口监控",
@@ -216,7 +133,8 @@
         "tags": [
           "影视",
           "AI"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "搜剧AI",
@@ -227,7 +145,8 @@
         "tags": [
           "影视",
           "AI"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "蛋播星球",
@@ -238,7 +157,8 @@
         "tags": [
           "影视",
           "直播"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "ZY Player",
@@ -249,7 +169,8 @@
         "tags": [
           "影视",
           "播放器"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "iOS·追剧",
@@ -260,7 +181,8 @@
         "tags": [
           "影视",
           "APP"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "Android·追剧",
@@ -271,7 +193,8 @@
         "tags": [
           "影视",
           "APP"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "TVBox 接口备份",
@@ -307,6 +230,97 @@
     ]
   },
   {
+    "category": "本站原创",
+    "icon": "pin",
+    "color": "#60a5fa",
+    "items": [
+      {
+        "name": "主页",
+        "desc": "站长主页与全部作品入口",
+        "detail": "汇总站长的项目笔记与技术分享文章，也是本站各工具的出发页。想找哪个工具、看哪篇心得，从这里进最省事。",
+        "url": "https://duanaifeng.github.io/AFeng/",
+        "id": "aifeng-zhuye",
+        "tags": [
+          "主页"
+        ],
+        "popup": []
+      },
+      {
+        "name": "工时记账",
+        "desc": "录入每日工时，自动算工资",
+        "detail": "网页端工时工资计算器，分临时工与正式工两种模式：临时工按日结口径核算，正式工按月薪口径核算。录入每日工时即自动汇总，适合按月对工时、对工资的人。",
+        "url": "https://duanaifeng.github.io/AFeng/gongshi/",
+        "id": "gongshi-jizhang",
+        "tags": [
+          "工具",
+          "效率"
+        ],
+        "popup": []
+      },
+      {
+        "name": "街道日历",
+        "desc": "四街赶集日，可导入手机日历",
+        "detail": "查询本地西邑街、永信街、羊邑街、丙麻街的赶集日期，支持导出 .ics 订阅到手机日历，到集日自动提醒。网页版免安装，另提供安卓 App「街历」可一键导入系统日历。",
+        "url": "",
+        "id": "xiyi-ganji-rili",
+        "tags": [
+          "生活",
+          "工具"
+        ],
+        "popup": [
+          {
+            "label": "网页版（免安装）",
+            "desc": "点开就查，可导出日历订阅",
+            "detail": "不用装东西，浏览器打开就能按日期查四街循环，支持选 1/3/6/10 年导出 .ics 文件，导入手机日历后形成订阅提醒。微信、QQ 里点不动时，复制网址用系统浏览器打开即可。适合临时查一下、或不想装 App 的人。",
+            "url": "https://duanaifeng.github.io/AFeng/ganji/"
+          },
+          {
+            "label": "街历 · 安卓 App",
+            "desc": "一键导入安卓日历，集日前提醒",
+            "detail": "「街历」是街道日历的安卓 App 版，装到手机上不用每次开网页。四街循环按天查询，一键把集日导入安卓系统日历，到日子自动提醒，赶集不迷路。适合本地常赶集、想长期订阅提醒的人。",
+            "url": "https://yun.139.com/shareweb/#/w/i/2yA8KjCwfroly"
+          }
+        ]
+      },
+      {
+        "name": "网络管家",
+        "desc": "局域网设备台账，数据只存本地",
+        "detail": "自动生成局域网拓扑图，配三协议探活，设备在线状态一眼看清；网段、名称、IP、图标全可自定义。宽带账号、路由后台地址、WiFi 密码按节点存档，纯本地存储零上传，支持备份导出。",
+        "url": "https://yun.139.com/shareweb/#/w/i/2zwSeN1Yzdaud",
+        "id": "wangluo-guanjia",
+        "tags": [
+          "局域网",
+          "设备"
+        ],
+        "popup": []
+      },
+      {
+        "name": "电脑维护工具",
+        "desc": "易语言写的装机维护工具包",
+        "detail": "站长用易语言编写的维护工具合集，含装机辅助、系统故障排查等小工具，打包即用，针对国内常见故障场景，经百度网盘分发。易语言程序常被杀软误报，无毒可放心使用。",
+        "url": "https://pan.baidu.com/s/1hQTemxFEXxPJOMQtIlEo2w?pwd=8888",
+        "id": "diannao-weihu-gongju",
+        "tags": [
+          "工具",
+          "系统"
+        ],
+        "popup": []
+      },
+      {
+        "name": "怀旧游戏库",
+        "desc": "浏览器直玩的老游戏合集",
+        "detail": "街机、掌机、Flash 三类怀旧小游戏合集，浏览器打开即玩，无需下载客户端。适合摸鱼几分钟或怀旧一把。",
+        "url": "https://duanaifeng.github.io/AFeng/game/",
+        "id": "huaijiu-youxiku",
+        "tags": [
+          "娱乐",
+          "游戏"
+        ],
+        "popup": []
+      }
+    ]
+  },
+  {
     "category": "聚合资源",
     "icon": "download",
     "color": "#fbbf24",
@@ -320,7 +334,8 @@
         "tags": [
           "软件",
           "资源"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "果核剥壳",
@@ -331,7 +346,8 @@
         "tags": [
           "软件",
           "资源"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "易破解",
@@ -342,7 +358,8 @@
         "tags": [
           "资源",
           "线报"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "小刀娱乐网",
@@ -353,7 +370,8 @@
         "tags": [
           "资源",
           "线报"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "QQ业务乐园",
@@ -364,7 +382,8 @@
         "tags": [
           "资源",
           "线报"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "下次一定",
@@ -375,7 +394,8 @@
         "tags": [
           "导航",
           "收藏"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "导航天下",
@@ -386,7 +406,8 @@
         "tags": [
           "导航",
           "收藏"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "网址藏经阁",
@@ -397,7 +418,8 @@
         "tags": [
           "导航",
           "收藏"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "HAP Store",
@@ -408,7 +430,8 @@
         "tags": [
           "鸿蒙",
           "资源"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "吾爱破解",
@@ -420,7 +443,8 @@
           "技术",
           "逆向",
           "安全"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "轻启商店",
@@ -432,70 +456,8 @@
           "鸿蒙",
           "资源",
           "APP"
-        ]
-      }
-    ]
-  },
-  {
-    "category": "实用工具",
-    "icon": "toolbox",
-    "color": "#f59e0b",
-    "items": [
-      {
-        "name": "在线PS",
-        "desc": "浏览器里直接修图",
-        "detail": "网页版图像处理工具，操作逻辑贴近 Photoshop，支持图层、裁剪、调色与常见格式导出。临时改个尺寸、抠个图，不必再装大型软件。",
-        "url": "https://tugaigai.com/online_ps/",
-        "id": "zaixian-ps",
-        "tags": [
-          "工具",
-          "图片"
-        ]
-      },
-      {
-        "name": "久创云运动",
-        "desc": "改写运动 App 步数数据",
-        "detail": "对接多款运动与健康类 App 的接口工具，提交账号后可改写同步的步数成绩。需提交账号密码，建议用专用小号，勿用主账号。",
-        "url": "https://zepp.net.cn/",
-        "id": "jiuchuangyun-yundong",
-        "tags": [
-          "运动",
-          "工具"
-        ]
-      },
-      {
-        "name": "LocalSend",
-        "desc": "同一 Wi-Fi 下手机电脑互传",
-        "detail": "开源局域网传输工具，同一网络内的手机、电脑、平板互传文件、文件夹与剪贴板，全程端对端不经服务器。不限文件大小、不耗流量，跨系统传文件首选。",
-        "url": "https://localsend.org/zh-CN#/",
-        "id": "localsend",
-        "tags": [
-          "工具",
-          "局域网",
-          "开源"
-        ]
-      },
-      {
-        "name": "AdGuard 临时邮箱",
-        "desc": "免注册的临时收件箱",
-        "detail": "AdGuard 官方临时邮箱，打开即用、无需注册，收件箱最长保留约六个月。国内访问不稳定，勿用于注册重要账号。",
-        "url": "https://tempmail.adguard.com",
-        "id": "adguard-linshiyouxiang",
-        "tags": [
-          "工具",
-          "邮箱",
-          "隐私"
-        ]
-      },
-      {
-        "name": "极光工具箱",
-        "desc": "免费在线工具合集，打开就能用",
-        "detail": "极光工具箱整合音视频与图片处理、开发编码、文档转换、文本优化、计算器及生活查询等百余款免费在线工具，浏览器打开即用，无需注册下载。",
-        "url": "https://tools.auroraether.com/",
-        "id": "item-mxejd9l7un7c",
-        "tags": [
-          "工具集"
-        ]
+        ],
+        "popup": []
       }
     ]
   },
@@ -513,7 +475,8 @@
         "tags": [
           "系统",
           "工具"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "系统总裁",
@@ -524,7 +487,8 @@
         "tags": [
           "系统",
           "封装"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "不忘初心系统",
@@ -534,7 +498,8 @@
         "id": "buwang-chuxin-xitong",
         "tags": [
           "系统"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "小鱼儿yr系统",
@@ -544,7 +509,8 @@
         "id": "xiaoyuer-yr-xitong",
         "tags": [
           "系统"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "又要重装系统站",
@@ -554,7 +520,8 @@
         "id": "youyao-chongzhuang",
         "tags": [
           "系统"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "Ventoy",
@@ -565,7 +532,8 @@
         "tags": [
           "系统",
           "U盘"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "Rufus",
@@ -576,7 +544,76 @@
         "tags": [
           "系统",
           "U盘"
-        ]
+        ],
+        "popup": []
+      }
+    ]
+  },
+  {
+    "category": "实用工具",
+    "icon": "toolbox",
+    "color": "#f59e0b",
+    "items": [
+      {
+        "name": "在线PS",
+        "desc": "浏览器里直接修图",
+        "detail": "网页版图像处理工具，操作逻辑贴近 Photoshop，支持图层、裁剪、调色与常见格式导出。临时改个尺寸、抠个图，不必再装大型软件。",
+        "url": "https://tugaigai.com/online_ps/",
+        "id": "zaixian-ps",
+        "tags": [
+          "工具",
+          "图片"
+        ],
+        "popup": []
+      },
+      {
+        "name": "久创云运动",
+        "desc": "改写运动 App 步数数据",
+        "detail": "对接多款运动与健康类 App 的接口工具，提交账号后可改写同步的步数成绩。需提交账号密码，建议用专用小号，勿用主账号。",
+        "url": "https://zepp.net.cn/",
+        "id": "jiuchuangyun-yundong",
+        "tags": [
+          "运动",
+          "工具"
+        ],
+        "popup": []
+      },
+      {
+        "name": "LocalSend",
+        "desc": "同一 Wi-Fi 下手机电脑互传",
+        "detail": "开源局域网传输工具，同一网络内的手机、电脑、平板互传文件、文件夹与剪贴板，全程端对端不经服务器。不限文件大小、不耗流量，跨系统传文件首选。",
+        "url": "https://localsend.org/zh-CN#/",
+        "id": "localsend",
+        "tags": [
+          "工具",
+          "局域网",
+          "开源"
+        ],
+        "popup": []
+      },
+      {
+        "name": "AdGuard 临时邮箱",
+        "desc": "免注册的临时收件箱",
+        "detail": "AdGuard 官方临时邮箱，打开即用、无需注册，收件箱最长保留约六个月。国内访问不稳定，勿用于注册重要账号。",
+        "url": "https://tempmail.adguard.com",
+        "id": "adguard-linshiyouxiang",
+        "tags": [
+          "工具",
+          "邮箱",
+          "隐私"
+        ],
+        "popup": []
+      },
+      {
+        "name": "极光工具箱",
+        "desc": "免费在线工具合集，打开就能用",
+        "detail": "极光工具箱整合音视频与图片处理、开发编码、文档转换、文本优化、计算器及生活查询等百余款免费在线工具，浏览器打开即用，无需注册下载。",
+        "url": "https://tools.auroraether.com/",
+        "id": "item-mxejd9l7un7c",
+        "tags": [
+          "工具集"
+        ],
+        "popup": []
       }
     ]
   },
@@ -594,7 +631,8 @@
         "tags": [
           "DNS",
           "安全"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "NextDNS",
@@ -605,7 +643,8 @@
         "tags": [
           "DNS",
           "安全"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "果冻调度加速PRO",
@@ -616,7 +655,8 @@
         "tags": [
           "DNS",
           "自建"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "关圣DNS",
@@ -627,7 +667,8 @@
         "tags": [
           "DNS",
           "自建"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "23-4 DNS",
@@ -688,7 +729,8 @@
         "tags": [
           "DNS",
           "自建"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "XLXBK DNS",
@@ -699,7 +741,8 @@
         "tags": [
           "DNS",
           "自建"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "DNSForge",
@@ -711,7 +754,8 @@
           "DNS",
           "自建",
           "原创"
-        ]
+        ],
+        "popup": []
       }
     ]
   },
@@ -729,7 +773,8 @@
         "tags": [
           "网络",
           "代理"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "一元机场",
@@ -740,7 +785,8 @@
         "tags": [
           "网络",
           "代理"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "yfamilys",
@@ -751,7 +797,8 @@
         "tags": [
           "网络",
           "代理"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "Kelee Hub",
@@ -762,7 +809,150 @@
         "tags": [
           "网络",
           "代理"
-        ]
+        ],
+        "popup": []
+      }
+    ]
+  },
+  {
+    "category": "增强与扩展",
+    "icon": "grid",
+    "color": "#4ade80",
+    "items": [
+      {
+        "name": "Tampermonkey油猴",
+        "desc": "最通用的用户脚本管理器",
+        "detail": "老牌用户脚本管理器，覆盖 Chrome、Edge、Firefox、Safari 与安卓浏览器，脚本生态兼容度最高。不确定选哪个，装它最稳妥。",
+        "url": "https://www.tampermonkey.net/",
+        "id": "tampermonkey",
+        "tags": [
+          "脚本",
+          "油猴"
+        ],
+        "popup": []
+      },
+      {
+        "name": "ScriptCat脚本猫",
+        "desc": "国产开源，支持定时后台脚本",
+        "detail": "国产开源脚本管理器，兼容油猴脚本 API，额外提供后台脚本、定时执行与脚本订阅更新。需要定时跑任务、订阅脚本更新时更有优势。",
+        "url": "https://github.com/scriptscat/scriptcat",
+        "id": "scriptcat",
+        "tags": [
+          "脚本",
+          "油猴"
+        ],
+        "popup": []
+      },
+      {
+        "name": "Violentmonkey暴力猴",
+        "desc": "开源无广告的轻量替代",
+        "detail": "开源用户脚本管理器，界面极简、无推广内容，主流浏览器商店均可直装。想要干净、只做脚本管理的话，它比油猴更轻。",
+        "url": "https://violentmonkey.github.io/",
+        "id": "violentmonkey",
+        "tags": [
+          "脚本",
+          "油猴"
+        ],
+        "popup": []
+      },
+      {
+        "name": "Crx搜搜",
+        "desc": "浏览器扩展离线安装包下载",
+        "detail": "浏览器扩展搜索下载站，可获取 Chrome / Edge 扩展的 crx 离线安装包，免去特殊网络环境。第三方转存的 crx 未经官方校验，装前确认来源。",
+        "url": "https://www.crxsoso.com/",
+        "id": "crx-sousuo",
+        "tags": [
+          "扩展",
+          "脚本"
+        ],
+        "popup": []
+      },
+      {
+        "name": "Greasy Fork",
+        "desc": "最大的油猴脚本托管库",
+        "detail": "社区驱动的脚本托管站，按网站分类收录大量用户脚本，配油猴类扩展一键安装。安装前先读一遍脚本权限与源码，优先选高星且近期更新的。",
+        "url": "https://greasyfork.org/zh-CN",
+        "id": "greasy-fork",
+        "tags": [
+          "扩展",
+          "脚本"
+        ],
+        "popup": []
+      },
+      {
+        "name": "AdGuard",
+        "desc": "全平台广告与隐私防护套件",
+        "detail": "跨平台广告拦截套件，覆盖浏览器扩展、Windows、macOS、安卓与 iOS（DNS 方式），可拦网页广告、应用内广告与跟踪请求。想一处配置、全设备去广告，用这套最省心。",
+        "url": "https://adguard.com/zh_cn/welcome.html",
+        "id": "adguard",
+        "tags": [
+          "广告",
+          "拦截"
+        ],
+        "popup": []
+      },
+      {
+        "name": "AdBlock Filters",
+        "desc": "自动合并多家拦截规则",
+        "detail": "定时抓取并合并多家主流拦截规则，输出适配 AdGuard 与 uBlock Origin 的订阅地址。不想自己挑规则、又想覆盖更全时，直接订阅这一份即可。",
+        "url": "https://github.com/217heidai/adblockfilters",
+        "id": "adblock-filters",
+        "tags": [
+          "广告",
+          "拦截"
+        ],
+        "popup": []
+      },
+      {
+        "name": "uBlock Origin",
+        "desc": "低占用的开源广告拦截",
+        "detail": "开源内容拦截器，以极低内存占用过滤广告、弹窗与跟踪脚本，规则可自定义到元素级。浏览器首选的轻量去广告方案，老设备也不吃资源。",
+        "url": "https://github.com/gorhill/uBlock",
+        "id": "ublock-origin",
+        "tags": [
+          "广告",
+          "拦截"
+        ],
+        "popup": []
+      },
+      {
+        "name": "anti-AD",
+        "desc": "中文区高命中率广告过滤列表",
+        "detail": "面向中文区的广告过滤列表，通过 DNS 解析层拦截广告域名、电视盒子广告与 App 内置广告，同时屏蔽日志收集与大数据统计等隐私站点。合并去重多家 hosts 与过滤列表，主动剔除失效域名并强化黑白名单，支持 AdGuardHome、dnsmasq、Surge、Pi-hole、Clash、SmartDNS、sing-box 等组件，各格式规则定期自动更新。",
+        "url": "https://anti-ad.net/",
+        "id": "anti-ad",
+        "tags": [
+          "广告",
+          "拦截",
+          "规则"
+        ],
+        "popup": []
+      },
+      {
+        "name": "海哥规则",
+        "desc": "海哥 AdGuardHome 规则，含拦截/放行/游戏规则",
+        "detail": "海哥维护的 AdGuardHome 规则，定时自动从服务器拉取更新，频率较慢但稳定可靠。规则文件分工：hg1.txt 为拦截文件（放黑名单），hg2.txt 为放行文件（放白名单），yx.txt 用于拦截游戏本身（非仅拦截游戏内广告），hg.txt 为已废弃测试文件。\n\n相关地址：\n· 导航页：http://hgzs.uunat.com（浏览器打开）\n· 其他规则地址：http://www.hgzs.host\n· IPv6 规则地址：http://gz.hgzs.host:3333/hg1.txt\n· IPv6 私人 DNS：dns.hgzs.host（使用时需确保网络有 IPv6）\n· 讨论群：AdGuardHome规则分享与讨论群，群号 630814741\n\n仓库更新较慢，部分地址需要网络环境；规则仅作个人屏蔽与隐私保护用途，不接受拼夕夕拦截反馈。",
+        "url": "https://github.com/2771936993/HG/",
+        "id": "haige-guize",
+        "tags": [
+          "广告",
+          "拦截",
+          "规则"
+        ],
+        "popup": []
+      },
+      {
+        "name": "秋风广告规则",
+        "desc": "中文移动端流氓广告过滤订阅",
+        "detail": "专注清理中文网络移动端流氓广告的过滤规则，在网络层直接断开请求。支持手机、电视与路由器，订阅一次后自动更新。站内提供订阅规则、教程、排障与说明。",
+        "url": "https://awavenue.top/",
+        "id": "qiufeng-guanggao-guize",
+        "tags": [
+          "广告",
+          "拦截",
+          "规则"
+        ],
+        "popup": []
       }
     ]
   },
@@ -805,7 +995,8 @@
         "tags": [
           "网络",
           "检测"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "test-ipv6",
@@ -816,7 +1007,8 @@
         "tags": [
           "网络",
           "检测"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "TCPTest",
@@ -827,7 +1019,8 @@
         "tags": [
           "网络",
           "测速"
-        ]
+        ],
+        "popup": []
       },
       {
         "name": "中科大测速",
@@ -838,138 +1031,8 @@
         "tags": [
           "网络",
           "测速"
-        ]
-      }
-    ]
-  },
-  {
-    "category": "增强与扩展",
-    "icon": "grid",
-    "color": "#4ade80",
-    "items": [
-      {
-        "name": "Tampermonkey油猴",
-        "desc": "最通用的用户脚本管理器",
-        "detail": "老牌用户脚本管理器，覆盖 Chrome、Edge、Firefox、Safari 与安卓浏览器，脚本生态兼容度最高。不确定选哪个，装它最稳妥。",
-        "url": "https://www.tampermonkey.net/",
-        "id": "tampermonkey",
-        "tags": [
-          "脚本",
-          "油猴"
-        ]
-      },
-      {
-        "name": "ScriptCat脚本猫",
-        "desc": "国产开源，支持定时后台脚本",
-        "detail": "国产开源脚本管理器，兼容油猴脚本 API，额外提供后台脚本、定时执行与脚本订阅更新。需要定时跑任务、订阅脚本更新时更有优势。",
-        "url": "https://github.com/scriptscat/scriptcat",
-        "id": "scriptcat",
-        "tags": [
-          "脚本",
-          "油猴"
-        ]
-      },
-      {
-        "name": "Violentmonkey暴力猴",
-        "desc": "开源无广告的轻量替代",
-        "detail": "开源用户脚本管理器，界面极简、无推广内容，主流浏览器商店均可直装。想要干净、只做脚本管理的话，它比油猴更轻。",
-        "url": "https://violentmonkey.github.io/",
-        "id": "violentmonkey",
-        "tags": [
-          "脚本",
-          "油猴"
-        ]
-      },
-      {
-        "name": "Crx搜搜",
-        "desc": "浏览器扩展离线安装包下载",
-        "detail": "浏览器扩展搜索下载站，可获取 Chrome / Edge 扩展的 crx 离线安装包，免去特殊网络环境。第三方转存的 crx 未经官方校验，装前确认来源。",
-        "url": "https://www.crxsoso.com/",
-        "id": "crx-sousuo",
-        "tags": [
-          "扩展",
-          "脚本"
-        ]
-      },
-      {
-        "name": "Greasy Fork",
-        "desc": "最大的油猴脚本托管库",
-        "detail": "社区驱动的脚本托管站，按网站分类收录大量用户脚本，配油猴类扩展一键安装。安装前先读一遍脚本权限与源码，优先选高星且近期更新的。",
-        "url": "https://greasyfork.org/zh-CN",
-        "id": "greasy-fork",
-        "tags": [
-          "扩展",
-          "脚本"
-        ]
-      },
-      {
-        "name": "AdGuard",
-        "desc": "全平台广告与隐私防护套件",
-        "detail": "跨平台广告拦截套件，覆盖浏览器扩展、Windows、macOS、安卓与 iOS（DNS 方式），可拦网页广告、应用内广告与跟踪请求。想一处配置、全设备去广告，用这套最省心。",
-        "url": "https://adguard.com/zh_cn/welcome.html",
-        "id": "adguard",
-        "tags": [
-          "广告",
-          "拦截"
-        ]
-      },
-      {
-        "name": "uBlock Origin",
-        "desc": "低占用的开源广告拦截",
-        "detail": "开源内容拦截器，以极低内存占用过滤广告、弹窗与跟踪脚本，规则可自定义到元素级。浏览器首选的轻量去广告方案，老设备也不吃资源。",
-        "url": "https://github.com/gorhill/uBlock",
-        "id": "ublock-origin",
-        "tags": [
-          "广告",
-          "拦截"
-        ]
-      },
-      {
-        "name": "AdBlock Filters",
-        "desc": "自动合并多家拦截规则",
-        "detail": "定时抓取并合并多家主流拦截规则，输出适配 AdGuard 与 uBlock Origin 的订阅地址。不想自己挑规则、又想覆盖更全时，直接订阅这一份即可。",
-        "url": "https://github.com/217heidai/adblockfilters",
-        "id": "adblock-filters",
-        "tags": [
-          "广告",
-          "拦截"
-        ]
-      },
-      {
-        "name": "anti-AD",
-        "desc": "中文区高命中率广告过滤列表",
-        "detail": "面向中文区的广告过滤列表，通过 DNS 解析层拦截广告域名、电视盒子广告与 App 内置广告，同时屏蔽日志收集与大数据统计等隐私站点。合并去重多家 hosts 与过滤列表，主动剔除失效域名并强化黑白名单，支持 AdGuardHome、dnsmasq、Surge、Pi-hole、Clash、SmartDNS、sing-box 等组件，各格式规则定期自动更新。",
-        "url": "https://anti-ad.net/",
-        "id": "anti-ad",
-        "tags": [
-          "广告",
-          "拦截",
-          "规则"
-        ]
-      },
-      {
-        "name": "秋风广告规则",
-        "desc": "中文移动端流氓广告过滤订阅",
-        "detail": "专注清理中文网络移动端流氓广告的过滤规则，在网络层直接断开请求。支持手机、电视与路由器，订阅一次后自动更新。站内提供订阅规则、教程、排障与说明。",
-        "url": "https://awavenue.top/",
-        "id": "qiufeng-guanggao-guize",
-        "tags": [
-          "广告",
-          "拦截",
-          "规则"
-        ]
-      },
-      {
-        "name": "海哥规则",
-        "desc": "海哥 AdGuardHome 规则，含拦截/放行/游戏规则",
-        "detail": "海哥维护的 AdGuardHome 规则，定时自动从服务器拉取更新，频率较慢但稳定可靠。规则文件分工：hg1.txt 为拦截文件（放黑名单），hg2.txt 为放行文件（放白名单），yx.txt 用于拦截游戏本身（非仅拦截游戏内广告），hg.txt 为已废弃测试文件。\n\n相关地址：\n· 导航页：http://hgzs.uunat.com（浏览器打开）\n· 其他规则地址：http://www.hgzs.host\n· IPv6 规则地址：http://gz.hgzs.host:3333/hg1.txt\n· IPv6 私人 DNS：dns.hgzs.host（使用时需确保网络有 IPv6）\n· 讨论群：AdGuardHome规则分享与讨论群，群号 630814741\n\n仓库更新较慢，部分地址需要网络环境；规则仅作个人屏蔽与隐私保护用途，不接受拼夕夕拦截反馈。",
-        "url": "https://github.com/2771936993/HG/",
-        "id": "haige-guize",
-        "tags": [
-          "广告",
-          "拦截",
-          "规则"
-        ]
+        ],
+        "popup": []
       }
     ]
   }
