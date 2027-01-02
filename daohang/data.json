@@ -5,16 +5,6 @@
     "color": "#60a5fa",
     "items": [
       {
-        "name": "主页",
-        "desc": "站长主页与全部作品入口",
-        "detail": "汇总站长的项目笔记与技术分享文章，也是本站各工具的出发页。想找哪个工具、看哪篇心得，从这里进最省事。",
-        "url": "https://duanaifeng.github.io/AFeng/",
-        "id": "aifeng-zhuye",
-        "tags": [
-          "主页"
-        ]
-      },
-      {
         "name": "工时记账",
         "desc": "录入每日工时，自动算工资",
         "detail": "网页端工时工资计算器，分临时工与正式工两种模式：临时工按日结口径核算，正式工按月薪口径核算。录入每日工时即自动汇总，适合按月对工时、对工资的人。",
@@ -48,6 +38,16 @@
             "detail": "「街历」是街道日历的安卓 App 版，装到手机上不用每次开网页。四街循环按天查询，一键把集日导入安卓系统日历，到日子自动提醒，赶集不迷路。适合本地常赶集、想长期订阅提醒的人。",
             "url": "https://yun.139.com/shareweb/#/w/i/2yA8KjCwfroly"
           }
+        ]
+      },
+      {
+        "name": "主页",
+        "desc": "站长主页与全部作品入口",
+        "detail": "汇总站长的项目笔记与技术分享文章，也是本站各工具的出发页。想找哪个工具、看哪篇心得，从这里进最省事。",
+        "url": "https://duanaifeng.github.io/AFeng/",
+        "id": "aifeng-zhuye",
+        "tags": [
+          "主页"
         ]
       },
       {
@@ -431,17 +431,6 @@
     "color": "#fbbf24",
     "items": [
       {
-        "name": "在线PS",
-        "desc": "浏览器里直接修图",
-        "detail": "网页版图像处理工具，操作逻辑贴近 Photoshop，支持图层、裁剪、调色与常见格式导出。临时改个尺寸、抠个图，不必再装大型软件。",
-        "url": "https://tugaigai.com/online_ps/",
-        "id": "zaixian-ps",
-        "tags": [
-          "工具",
-          "图片"
-        ]
-      },
-      {
         "name": "久创云运动",
         "desc": "改写运动 App 步数数据",
         "detail": "对接多款运动与健康类 App 的接口工具，提交账号后可改写同步的步数成绩。需提交账号密码，建议用专用小号，勿用主账号。",
@@ -462,6 +451,17 @@
           "工具",
           "局域网",
           "开源"
+        ]
+      },
+      {
+        "name": "在线PS",
+        "desc": "浏览器里直接修图",
+        "detail": "网页版图像处理工具，操作逻辑贴近 Photoshop，支持图层、裁剪、调色与常见格式导出。临时改个尺寸、抠个图，不必再装大型软件。",
+        "url": "https://tugaigai.com/online_ps/",
+        "id": "zaixian-ps",
+        "tags": [
+          "工具",
+          "图片"
         ]
       },
       {
@@ -546,22 +546,22 @@
         ]
       },
       {
-        "name": "Ventoy",
-        "desc": "拷进 ISO 即可多启动的 U 盘",
-        "detail": "国产开源启动盘工具，把 ISO 文件直接拷进 U 盘即可在开机菜单里多选启动，无需反复格式化。新增系统只要再拷一个镜像，一个盘长期复用。",
-        "url": "https://www.ventoy.net/",
-        "id": "ventoy",
+        "name": "Rufus",
+        "desc": "轻量单镜像启动盘制作",
+        "detail": "免安装的启动盘制作工具，单文件运行、自带数字签名，简体中文界面，适配 Windows 与各类 Linux 镜像。只做单一镜像时比 Ventoy 更直接。",
+        "url": "https://rufus.ie/",
+        "id": "rufus",
         "tags": [
           "系统",
           "U盘"
         ]
       },
       {
-        "name": "Rufus",
-        "desc": "轻量单镜像启动盘制作",
-        "detail": "免安装的启动盘制作工具，单文件运行、自带数字签名，简体中文界面，适配 Windows 与各类 Linux 镜像。只做单一镜像时比 Ventoy 更直接。",
-        "url": "https://rufus.ie/",
-        "id": "rufus",
+        "name": "Ventoy",
+        "desc": "拷进 ISO 即可多启动的 U 盘",
+        "detail": "国产开源启动盘工具，把 ISO 文件直接拷进 U 盘即可在开机菜单里多选启动，无需反复格式化。新增系统只要再拷一个镜像，一个盘长期复用。",
+        "url": "https://www.ventoy.net/",
+        "id": "ventoy",
         "tags": [
           "系统",
           "U盘"
@@ -680,17 +680,6 @@
         ]
       },
       {
-        "name": "XLXBK DNS",
-        "desc": "注册后免费可用，另有付费档",
-        "detail": "需注册账号后使用，提供免费与付费两种档位。免费档已可满足日常解析；付费档面向更高查询量或更多规则需求，具体权益以站内当前页面为准。",
-        "url": "https://www.xlxbk.cn",
-        "id": "xlxbk-dns",
-        "tags": [
-          "DNS",
-          "自建"
-        ]
-      },
-      {
         "name": "DNSForge",
         "desc": "自研 DNS 管理面板，签到送会员",
         "detail": "自研无第三方依赖的 DNS 管理面板，界面涵盖总览、我的 DNS、上游延迟、规则、订阅、查询日志、通知与设置，并支持下载 DNSForge APP。提供签到送会员、下载 APP 送一个月等权益，具体以站内说明为准。",
@@ -700,6 +689,17 @@
           "DNS",
           "自建",
           "原创"
+        ]
+      },
+      {
+        "name": "XLXBK DNS",
+        "desc": "注册后免费可用，另有付费档",
+        "detail": "需注册账号后使用，提供免费与付费两种档位。免费档已可满足日常解析；付费档面向更高查询量或更多规则需求，具体权益以站内当前页面为准。",
+        "url": "https://www.xlxbk.cn",
+        "id": "xlxbk-dns",
+        "tags": [
+          "DNS",
+          "自建"
         ]
       }
     ]
@@ -958,6 +958,47 @@
           "广告",
           "拦截",
           "规则"
+        ]
+      }
+    ]
+  },
+  {
+    "category": "测试",
+    "icon": "刚刚",
+    "color": "#fbbf24",
+    "items": [
+      {
+        "name": "测试单链接",
+        "desc": "测试",
+        "detail": "哈哈哈哈哈",
+        "url": "https://www.ghxi.com/",
+        "id": "item-mye6ubd1dahf",
+        "tags": [
+          "国家"
+        ]
+      },
+      {
+        "name": "测试多链接",
+        "desc": "dndkdidnddjdjndndmd",
+        "detail": "dndndmd",
+        "url": "",
+        "id": "item-mye7qtlbsyuf",
+        "tags": [
+          "男的就大男的"
+        ],
+        "popup": [
+          {
+            "label": "ghxi.com",
+            "desc": "谢谢谢谢",
+            "detail": "dddd",
+            "url": "https://www.ghxi.com/"
+          },
+          {
+            "label": "dddd",
+            "desc": "dddnmd",
+            "detail": "djdnndndkd",
+            "url": "https://www.ghxi.com/"
+          }
         ]
       }
     ]
