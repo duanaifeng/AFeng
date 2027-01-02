@@ -1,119 +1,50 @@
 {
   "app": "工时记账",
   "version": 1,
-  "exportedAt": "2027-01-02 21:05",
+  "exportedAt": "2027-01-02 21:08",
   "settings": {
     "mode": "formal",
     "formal": {
       "base": 2300,
-      "company": "",
-      "subsidies": [],
-      "rate": 0
+      "company": "宝马",
+      "subsidies": []
     },
     "temp": {
-      "rate": 20,
+      "rate": 0,
       "company": "",
-      "subsidies": [],
-      "base": 2300
+      "subsidies": []
     }
   },
   "records": {
     "formal": {
-      "2026-12-05": {
+      "2027-01-02": {
         "st": "work",
-        "h": 12.5,
-        "lv": 8,
-        "lvType": "事假",
-        "holiday": false,
-        "shift": "夜班",
-        "note": "",
-        "n": 8,
-        "ow": 0,
-        "oe": 0,
-        "oh": 0
-      },
-      "2026-12-04": {
-        "st": "work",
-        "h": 13,
+        "h": 9.5,
         "lv": 8,
         "lvType": "事假",
         "holiday": false,
         "shift": "白班",
-        "note": "",
-        "n": 8,
-        "ow": 0,
-        "oe": 0,
-        "oh": 0
+        "note": ""
       },
-      "2026-12-03": {
+      "2027-01-01": {
         "st": "work",
-        "h": 7,
+        "h": 9.5,
         "lv": 8,
         "lvType": "事假",
         "holiday": false,
-        "note": "",
-        "shift": "白班"
+        "shift": "白班",
+        "note": ""
       },
-      "2026-12-12": {
+      "2027-01-03": {
         "st": "work",
-        "h": 8,
+        "h": 11.5,
         "lv": 8,
         "lvType": "事假",
         "holiday": false,
-        "note": "",
-        "shift": "白班"
-      },
-      "2026-12-13": {
-        "st": "work",
-        "h": 8,
-        "lv": 8,
-        "lvType": "事假",
-        "holiday": false,
-        "note": "",
-        "shift": "白班"
-      },
-      "2026-12-20": {
-        "st": "work",
-        "h": 8,
-        "lv": 8,
-        "lvType": "事假",
-        "holiday": false,
-        "note": "",
-        "shift": "白班"
-      },
-      "2026-10-01": {
-        "st": "work",
-        "h": 9,
-        "lv": 8,
-        "lvType": "事假",
-        "holiday": true,
         "shift": "白班",
         "note": ""
       }
     },
-    "temp": {
-      "2026-12-05": {
-        "st": "work",
-        "h": 7,
-        "lv": 8,
-        "lvType": "事假",
-        "holiday": false,
-        "shift": "白班",
-        "note": "",
-        "n": 8,
-        "ow": 0,
-        "oe": 0,
-        "oh": 0
-      },
-      "2026-12-06": {
-        "st": "work",
-        "h": 8,
-        "lv": 8,
-        "lvType": "事假",
-        "holiday": false,
-        "note": "",
-        "shift": "白班"
-      }
-    }
+    "temp": {}
   }
 }
