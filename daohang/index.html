@@ -1324,7 +1324,10 @@ html.perf-lite *{transition-duration:90ms!important}
     var w = window.innerWidth || document.documentElement.clientWidth || 0;
     return w >= 1024 ? 4 : (w >= 640 ? 3 : 2);
   }
-  function isEditing() { return document.body.classList.contains('editing'); }
+  /* 编辑态只认状态源 Mode，DOM 上的 .editing 仅作为样式开关，不再兼任状态 */
+  function isEditing() { return Mode.editing(); }
+  /* 每页条数只在这里定义一次：列数 × 3 行 */
+  function perPage() { return COLS * 3; }
 
   var Renderer = {
     render: function () {
@@ -1477,7 +1480,7 @@ html.perf-lite *{transition-duration:90ms!important}
       if (isEditing() || !nodes.length) { sec.classList.remove('af-paged', 'af-has-open'); return; }
 
       sec.classList.add('af-paged');
-      var per = COLS * 3;
+      var per = perPage();
       var pages = Math.ceil(nodes.length / per);
       if (pages <= 1) return;
 
@@ -1651,7 +1654,7 @@ html.perf-lite *{transition-duration:90ms!important}
           var nodes = $$('.item', list).filter(function (n) { return !n.classList.contains('empty-item'); });
           var idx = nodes.indexOf(li);
           if (idx >= 0) {
-            var page = Math.floor(idx / (COLS * 3));
+            var page = Math.floor(idx / perPage());
             var dots = pager.querySelectorAll('.af-dot');
             if (dots[page] && !dots[page].classList.contains('on')) dots[page].click();
           }
@@ -1832,11 +1835,17 @@ html.perf-lite *{transition-duration:90ms!important}
           desc: U.clean(r.querySelector('.p-desc').value, CFG.META.DESC_MAX),
           detail: U.clean(r.querySelector('.p-detail').value, CFG.META.DETAIL_MAX, true)
         };
-      }).filter(function (x) { return x.label && x.url; });
+      })
+      .filter(function (x) { return !!x.url; })            /* 只要求网址，标签允许为空 */
+      .map(function (x) {
+        if (!x.label) x.label = U.host(x.url) || '打开';   /* 空标签用域名兜底，不再丢数据 */
+        return x;
+      });
     }
 
     return {
       addRow: addRow,
+      setType: setType,
 
       link: function (gi, ii) {
         var g = DATA[gi];
@@ -2547,7 +2556,7 @@ html.perf-lite *{transition-duration:90ms!important}
     window.addEventListener('scroll', onScroll, { passive: true });
     document.addEventListener('scroll', onScroll, { capture: true, passive: true });
     n.addEventListener('click', function () {
-      if (document.body.classList.contains('editing')) return;
+      if (isEditing()) return;
       window.scrollTo({ top: 0, behavior: U.reducedMotion() ? 'auto' : 'smooth' });
     });
     syncTop();
@@ -2647,13 +2656,12 @@ html.perf-lite *{transition-duration:90ms!important}
         authEye.setAttribute('aria-label', k.type === 'password' ? '显示密码' : '隐藏密码');
       });
     }
-    $$('.form-tab').forEach(function (t) {
-
-      t.addEventListener('click', function () {
-        $$('.form-tab').forEach(function (b) { b.classList.toggle('active', b === t); });
-        var multi = t.dataset.linkType === 'multi';
-        $('linkSingleField').hidden = multi;
-        $('linkMultiField').hidden = !multi;
+    /* 单/多链接切换只有一处实现：Forms.setType。
+       它同时负责「当前模式 LC.type」「tab 高亮」「字段显隐」三件事，
+       点 tab 只做转发，UI 与数据不可能再不同步。 */
+    $$('.form-tab').forEach(function (tab) {
+      tab.addEventListener('click', function () {
+        Forms.setType(tab.dataset.linkType === 'multi' ? 'multi' : 'single');
       });
     });
 
